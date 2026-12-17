@@ -1,0 +1,72 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+Visualization Manager:
+  Class: ''
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Grid
+    Enabled: true
+    Cell Size: 0.1
+    Plane Cell Count: 10
+    Reference Frame: <Fixed Frame>
+  - Class: rviz_default_plugins/RobotModel
+    Enabled: true
+    Name: UR7e
+    Description Source: Topic
+    Description Topic:
+      Value: /robot_description
+      Durability Policy: Transient Local
+      Reliability Policy: Reliable
+      Depth: 1
+    Visual Enabled: true
+  - Class: rviz_default_plugins/Image
+    Enabled: true
+    Name: Wrist color
+    Topic:
+      Value: /camera/camera/color/image_raw
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      Depth: 1
+  - Class: rviz_default_plugins/MarkerArray
+    Name: Play box
+    Enabled: true
+    Topic:
+      Value: /ur7e/play_box_markers
+      Depth: 5
+      Durability Policy: Transient Local
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+  - Class: rviz_default_plugins/Image
+    Name: Webcam debug
+    Enabled: true
+    Topic:
+      Value: /vision/debug_image
+      Depth: 1
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Reliability Policy: Best Effort
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: base_link
+    Frame Rate: 30
+  Name: root
+  Tools:
+  - Class: rviz_default_plugins/MoveCamera
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 2.1
+      Focal Point:
+        X: 0
+        Y: 0.3
+        Z: 0.15
+      Pitch: 0.55
+      Yaw: 1.2
+      Name: Current View
+      Target Frame: <Fixed Frame>
+Window Geometry:
+  Width: 1600
+  Height: 950

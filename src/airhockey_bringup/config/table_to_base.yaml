@@ -1,0 +1,8 @@
+# Written by: ros2 run vision table_to_base_calibrator
+# Static transform base_link -> table (TABLE origin expressed in base_link).
+parent_frame: base_link
+child_frame: table
+translation: [0.0, 0.0, 0.0]
+rotation_xyzw: [0.0, 0.0, 0.0, 1.0]
+fit_residual: null
+max_residual: null

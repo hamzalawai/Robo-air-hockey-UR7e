@@ -1,0 +1,230 @@
+# Parameters for every executable in the ur7e package (the /** wildcard applies
+# them to arm_controller_node, move_to_point and home_arm alike).
+# Defaults also live in code (safety.py, moveit_interface.py), so a missing key is OK.
+/**:
+  ros__parameters:
+    # ---- Safety box for the PADDLE BOTTOM, base_link frame, meters ----------
+    # ARBITRARY placeholders - measure the real table and update before running fast!
+    safety:
+      x_min: -0.30
+      x_max: 0.30
+      y_min: 0.521       # measured side walls (striker touching) minus 1 cm clearance
+      y_max: 0.772
+      z_min: 0.05        # paddle never goes below this height
+
+    # ---- MoveIt / geometry ---------------------------------------------------
+    planning_group: ur_manipulator
+    base_frame: base_link
+    ik_link: wrist_3_link
+    paddle_length: 0.15            # m, wrist_3_link origin -> paddle bottom. TODO measure from CAD
+    velocity_scaling: 0.2          # fraction of joint velocity limits - start slow
+    acceleration_scaling: 0.2
+    planning_time: 2.0
+    planner_id: RRTConnectkConfigDefault
+    ik_timeout: 1.0
+    cartesian_max_step: 0.005
+    cartesian_min_fraction: 0.99
+    joint_fallback: true           # if the straight line fails, try IK + joint-space plan
+    fk_check_stride: 5
+    service_timeout: 5.0
+
+    # Joint order: shoulder_pan, shoulder_lift, elbow, wrist_1, wrist_2, wrist_3
+    # Home pose (`ros2 run ur7e home_arm`), recorded 2026-12-09 after the table moved ~18 cm:
+    # the wrist camera sees both tags. Previous (2026-12-08): [4.7221, -1.5971, -1.3857, -1.6356, 1.5807, -3.1373]
+    home_joint_positions: [4.7227, -1.5922, -1.3806, -1.6531, 1.5732, -3.1303]
+    # Lab 3 tuck pose (`ros2 run ur7e home_arm tuck`).
+    tuck_joint_positions: [4.7296, -1.8401, -1.4291, -1.4021, 1.5817, -3.1329]
+    home:
+      # home_arm only: above this paddle z (base_link, m) only z is safety-checked, so a
+      # base swing high over the table isn't stopped by the side-wall y limits.
+      # Table surface is about z = -0.14. Set <= safety.z_min to always check x/y.
+      xy_free_above: 0.25
+
+    # ---- Gripper (Robotiq Hand-E via URCap socket, see ur7e/gripper.py) ------
+    # Set the closing position for the installed striker cube.
+    # Positions: 0 = open .. 255 = closed (~0.2 mm of total finger gap per count).
+    # NEVER use /toggle_gripper with the cube: it closes to 255 at full force.
+    gripper:
+      grip_pos: 74                 # requested closing position for the new cube
+      open_pos: 0                  # reads back as 3 on our gripper = fully open
+      speed: 30                    # slow, so the fingers don't hit the foam hard
+      force: 0                     # gentlest; position, not force, limits the squeeze
+
+    # ---- Startup pick-up of the striker (striker_detector_node + pick_striker) ----
+    # Wrist RealSense finds the blue square on the striker's foam cube. The striker
+    # stands on the LOWER table; the air hockey table (with its own blue parts) sits
+    # on top of it. Tune live: ros2 param set /striker_detector striker.height_tol 0.02
+    striker:
+      h_min: 100                   # HSV of the blue square (OpenCV scale, H 0-179).
+      h_max: 130                   #   lab 5's `ros2 run perception hsv_tuner` finds these
+      s_min: 120
+      v_min: 50
+      square_size: 0.04            # m, blue square is 4 x 4 cm (measured)
+      size_tol: 0.35               # accept sides within +/- 35 %
+      total_height: 0.062          # m, blue top -> striker bottom (measured 6.2 cm)
+      height_tol: 0.015            # m, how exact that 7.1 cm must be in the point cloud
+      clear_ring_min: 0.035        # m, right around the square there must be (almost)
+      clear_ring_max: 0.05         #   nothing at its height: rejects blue marks on the air
+      clear_tol: 0.015             #   hockey table (6.6 cm tall, close to the striker's 6.2 cm)
+      max_clear_frac: 0.15
+      ring_min: 0.06               # m, look for the lower table in a ring around the square,
+      ring_max: 0.12               #   starting OUTSIDE the striker disk
+      min_support_points: 50
+      min_points: 30
+      cluster_cell: 0.005
+      cluster_z_cell: 0.01
+      max_range: 1.2
+      max_tf_lag: 0.15             # s, camera frames newer than the arm TF by up to this use the latest TF
+    pick:
+      fingertip_length: 0.125      # m, tool flange (where the gripper bolts on; = wrist_3_link)
+                                   #   -> fingertips. Calibrated 2026-11-25: at the old 0.14 the
+                                   #   tips were really 4.0 cm above the table, not 2.5.
+                                   #   Too long = gripper stops higher (safe), too short = lower.
+      finger_length: 0.04          # m, gripper palm -> fingertips (measured 4 cm)
+      palm_clearance: 0.008        # m, palm stops this far ABOVE the (measured) cube top: never
+                                   #   pushes down. Tuned 2026-11-25 with --tune-z: first good
+                                   #   pick, real gap palm -> cube top ~1.5 cm.
+      pre_grasp_clearance: 0.06    # m, fingertips above the blue top before going down
+      min_tip_above_table: 0.025   # m, fingertip floor above the LOWER table. Cube bottom is
+                                   #   6.2 - 3.9 = 2.3 cm up; checked on every planned path
+      lift_height: 0.10            # m
+      slow_speed: 0.02             # m/s, descent onto the cube
+      lift_speed: 0.06             # m/s, lifting the gripped striker (was slow_speed)
+      gripper_yaw_offset: 0.0      # rad; 0.785 if the fingers come down diagonal to the square
+      # Centering: the open fingers (~49 mm) clear the 4 cm cube by only ~4.5 mm per side.
+      look_height_min: 0.22        # m, close look: camera straight above the cube. It keeps its
+      look_height_max: 0.35        #   current height if in this range (sideways move only), else
+                                   #   the nearest limit. RealSense depth needs >~0.2 m.
+      look_iters: 1                # close looks; 2 = look again if the first moved > look_tol;
+                                   #   0 = skip (grab from the start-pose detection, like lab 5)
+      look_tol: 0.01               # m
+      hover_clearance: 0.01        # m, fingertips above the cube top for the center check + jog
+      center_offset_x: 0.015       # m, saved centering correction (gripper / wrist_3 frame).
+                                   #   0.015 = 1.5 cm base -x at the first pick (2026-11-25)
+      center_offset_y: 0.0         #   pick_striker prints the values to put here after a jog
+      open_gap: 0.049              # m, between the open fingers
+      cube_width: 0.04             # m
+      samples: 10
+      max_spread: 0.005            # m
+      detection_timeout: 10.0
+
+    # ---- Placing the striker (pick_striker --place / --tune-place) -------------
+    # Goes to the FRONT POINT of the red semicircle at the robot end of the air hockey
+    # table (found by striker_detector_node as /crease/detection) and keeps holding.
+    # Heights = striker BOTTOM above the LOWER table, measured from the grip itself, not
+    # from the camera. The striker may start on the lower table or on the air hockey
+    # table; the camera only tells which (support surface vs the red line's height).
+    place:
+      table_height: 0.066          # m, air hockey surface above the lower table (measured)
+      approach_height: 0.10        # m, bottom height while moving over the table (edge: 6.6)
+      bottom_height: 0.069         # m, final bottom height for `--place --no-tune` only.
+                                   #   Plain --place stops at approach_height and you lower it
+                                   #   by hand every run (the right height varies run to run).
+      min_bottom_height: 0.060     # m, hard floor for the bottom on every path after the lift,
+      speed_factor: 2.5            # moves to the semicircle after the pickup: this x MoveIt's
+      max_joint_speed: 1.57        #   timing, no joint above this (rad/s, ~half the limit)
+                                   #   and the lowest you can tune to. 0.6 cm below the air
+                                   #   hockey surface (table_height 0.066) to allow for variation.
+    crease:                        # red semicircle detector (striker_detector_node)
+      h_low_max: 10                # red wraps around hue 0: H <= h_low_max or H >= h_high_min
+      h_high_min: 170
+      s_min: 55                    # 2026-12-08: the robot-end semicircle is in the dim part of the
+                                   #   wrist image (red S ~66); 100 only found the far one. 45 = noise.
+      v_min: 50
+      radius: 0.0                  # m, crease radius if measured (0 = any in radius_min..max)
+      radius_tol: 0.2
+      radius_min: 0.03
+      radius_max: 0.30
+      min_points: 80
+      inlier_tol: 0.006
+      ransac_iters: 200
+      min_span_deg: 120.0          # must see at least this much of the arc
+      min_mean_len: 0.35
+      behind_offset: 1.25          # the table must END behind the arc's center (goal line):
+      behind_radius: 0.33          #   look 1.25 r behind it, within 0.33 r; at most 30% of
+      behind_level_tol: 0.01       #   what's there may be at table height (rejects half of a
+      max_behind_level: 0.3        #   full circle), and the camera must see >= 30 points there
+      min_behind_points: 30        # 2026-12-07: was 0.75; our table has ~3.5 cm of surface between
+                                   #   the crease center and the end rail (44-51% level at 0.75 r)
+      cluster_cell: 0.01
+      cluster_z_cell: 0.01
+      max_range: 1.2
+
+    # ---- Table boundary (ros2 run ur7e table_boundary) -----------------------
+    # Where the striker CENTER may go: robot half of the playing surface (black walls,
+    # red/white center line) minus striker radius + clearance. Saved once per startup.
+    boundary:
+      striker_radius: 0.0275       # m (measured)
+      clearance: 0.01              # m, extra gap to the walls and the center line
+      surf_tol: 0.008              # m, "on the playing surface"
+      dark_v: 60                   # HSV value below this = black wall
+      voxel: 0.005
+      cluster_cell: 0.01
+      line_inlier_tol: 0.006
+      line_min_len: 0.15           # m of center line that must be visible
+      line_iters: 300
+      crease_exclude: 0.015
+      file: ~/.ros/airhockey/table_boundary.yaml
+
+    # ---- Play safety box: where the striker CENTER may go, TABLE frame, meters ----
+    # TABLE frame (marker_layout.yaml): origin = playing-surface center, +x toward the
+    # opponent's goal, +y left seen from behind the robot's goal. Tag centers at
+    # (-0.240, -0.233) and (+0.240, +0.233). Set 2026-12-08:
+    #   y: each side moved 1.5 cm inward from the previous 14.3 cm half-width.
+    #   x: the robot's half. Back: -0.345 (2026-12-09: 2.1 cm forward from -0.366, the end
+    #      wall minus the striker radius). The semicircle tip, where the striker is placed,
+    #      measures -0.339 from the close look and must be inside (the controller refuses
+    #      to start otherwise); -0.336 left it 3 mm outside.
+    #      Front: striker radius (~3 cm) before the center line -> -0.030.
+    # arm_controller_node turns it into a base_link polygon with the table registration
+    # (table_to_base_live.yaml); it replaces play.x/y_min/max below. All 0 = not used.
+    # See it in RViz: ros2 run ur7e play_box_markers --ros-args --params-file <this file>
+    play_box:
+      goal_corner_cut: 0.050   # 45-degree cuts, measured along each edge from the goal-side corners
+      x_min: -0.345
+      x_max: -0.030
+      y_min: -0.128
+      y_max: 0.128
+
+    # ---- Playing: striker held at the place height + orientation, no rotation ----
+    play:
+      x_min: 0.0                   # Set both to the measured striker-center x limits in base_link.
+      x_max: 0.0
+      y_min: 0.521                 # m, base_link, striker CENTER. Measured 2026-11-25 with the
+      y_max: 0.772                 #   striker touching each side wall (center y 0.511 / 0.782),
+                                   #   minus 1 cm clearance. -1 / 1 = not set: slide_y then stays
+                                   #   within unset_y_range of the place point.
+                                   #   Set: wall y (tf2_echo base_link wrist_3_link) moved
+                                   #   inward by 2.75 cm radius + clearance
+      unset_y_range: 0.03
+      max_rotation_deg: 1.0        # any planned path rotating the tool more = rejected
+      max_speed: 0.50              # nominal Cartesian m/s cap for play trajectories
+      # Fractions of MoveIt's model limits for nominal play trajectories. The
+      # driver then applies the pendant scaling. Pickup and homing use the
+      # shared 0.2 planning settings above and the 20% pickup slider.
+      velocity_scaling: 0.5
+      acceleration_scaling: 0.90
+      defense:                     # additional limits for Defense repositioning
+        max_speed: 0.20            # nominal Cartesian m/s
+        acceleration_scaling: 0.50 # fraction of the modeled joint acceleration limits
+      expected_driver_scaling: 0.90  # approved supervised defense slider after pickup
+      cancel_result_timeout: 1.0    # seconds for a canceled play goal to report its result
+      height_tolerance: 0.0005
+
+    # ---- arm_controller_node only -------------------------------------------
+    table_frame: table
+    paddle_height: 0.01            # m above table surface, TABLE frame (for PaddleTarget goals)
+    goal_deadband: 0.005           # m, ignore goals closer than this to the current one
+    use_cartesian: true
+    home_on_start: false
+    # Play height: the wrist stays at EXACTLY the height saved by the startup
+    # `pick_striker --place` (striker just touching the table) and never lower.
+    play_height_file: ~/.ros/airhockey/striker_grip.yaml
+    play_height_max_age_h: 6.0     # older file = older grip: refuse to move
+    play_height_tolerance: 0.0005  # m, numerical slack for the FK check only
+    # Table boundary from `ros2 run ur7e table_boundary`: replaces the safety x/y box below
+    table_boundary_file: ~/.ros/airhockey/table_boundary.yaml
+    table_boundary_max_age_h: 12.0
+    require_table_boundary: false  # until the 2nd camera; without it: the safety x/y box
+    max_rotation_deg: 1.0          # every play move: straight line, tool rotation <= this
+    status_rate: 10.0

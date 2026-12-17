@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot air hockey simulator</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #102024; color: #f0f7f6; }
+  body { margin: 0; }
+  main { width: min(94%, 960px); margin: 5vh auto; }
+  h1 { font-size: clamp(1.45rem, 4vw, 2rem); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin-bottom: 1rem; }
+  button { border: 1px solid #65858a; border-radius: .35rem; padding: .55rem .8rem; background: #1c353b; color: inherit; }
+  button:hover { background: #2b4b53; }
+  label { white-space: nowrap; }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #102024; touch-action: none; }
+  output { display: block; font-variant-numeric: tabular-nums; margin-top: 1rem; }
+  p { color: #c3d8d9; line-height: 1.45; }
+</style>
+<main>
+  <h1>Robot air hockey simulator</h1>
+  <div class="controls">
+    <button id="direct">Direct shot</button>
+    <button id="bank">Bank shot</button>
+    <button id="pause" aria-pressed="false">Pause</button>
+    <label><input id="auto" type="checkbox" checked> Autopilot</label>
+    <label><input id="strike" type="checkbox" checked> Strikes</label>
+  </div>
+  <canvas id="rink" width="900" height="506" aria-label="Top view of the puck, paddle and predicted path"></canvas>
+  <output id="status">Connecting…</output>
+  <p>Orange puck · blue paddle · dashed prediction. Turn off autopilot to move the paddle with the pointer or arrow keys.</p>
+</main>
+<script>
+  'use strict';
+  const canvas = document.querySelector('#rink');
+  const g = canvas.getContext('2d');
+  const status = document.querySelector('#status');
+  const auto = document.querySelector('#auto');
+  const strike = document.querySelector('#strike');
+  const pause = document.querySelector('#pause');
+  let paused = false, bank = false, next = {command: 'view'}, center = null, scale = 1, frame;
+
+  function draw(data) {
+    frame = data;
+    const {width: w, height: h} = canvas;
+    const [length, width] = data.size;
+    scale = Math.min((w - 50) / length, (h - 50) / width);
+    const px = x => w / 2 + x * scale, py = y => h / 2 - y * scale;
+    function line(points, color, thickness, dash = []) {
+      g.strokeStyle = color; g.lineWidth = thickness;
+      g.setLineDash(dash); g.beginPath();
+      points.forEach(([x, y], i) => i ? g.lineTo(px(x), py(y)) : g.moveTo(px(x), py(y)));
+      g.stroke();
+    }
+    function disk([x, y, radius], color, fill = true) {
+      g.beginPath(); g.setLineDash([]); g.arc(px(x), py(y), radius * scale, 0, Math.PI * 2);
+      if (fill) { g.fillStyle = color; g.fill(); }
+      else { g.strokeStyle = color; g.lineWidth = 2; g.stroke(); }
+    }
+    g.clearRect(0, 0, w, h);
+    const lx = length / 2, wy = width / 2;
+    g.fillStyle = '#1a383f'; g.fillRect(px(-lx), py(wy), length * scale, width * scale);
+    line([[-lx,-wy], [-lx,wy], [lx,wy], [lx,-wy], [-lx,-wy]], '#a8c7c9', 3);
+    for (const x of [-lx,lx]) line([[x,-data.goal/2], [x,data.goal/2]], '#71e3ae', 6);
+    line([[0,wy], [0,-wy]], '#547981', 1);
+    line([[data.line,wy], [data.line,-wy]], '#93adb1', 1, [4,6]);
+    if (data.path.length > 1) line(data.path, '#f3ca76', 2, [7,6]);
+    if (data.estimate) disk([...data.estimate, data.puck[2] * 1.25], '#f3ca76', false);
+    disk(data.puck, '#ff7965'); disk(data.paddle, '#6ad5e6');
+    status.textContent = (paused ? 'Paused' : data.status) +
+      ' · ' + data.time.toFixed(2) + ' s · ' + data.contacts + ' paddle contacts';
+  }
+
+  function reset(isBank) {
+    bank = isBank; paused = false; center = null;
+    pause.textContent = 'Pause'; pause.setAttribute('aria-pressed', 'false');
+    next = {command: 'reset', bank, strike: strike.checked};
+  }
+  document.querySelector('#direct').onclick = () => reset(false);
+  document.querySelector('#bank').onclick = () => reset(true);
+  strike.onchange = () => reset(bank);
+  pause.onclick = () => {
+    paused = !paused;
+    pause.textContent = paused ? 'Resume' : 'Pause';
+    pause.setAttribute('aria-pressed', String(paused));
+    if (frame) draw(frame);
+  };
+  canvas.addEventListener('pointermove', event => {
+    const r = canvas.getBoundingClientRect();
+    center = [((event.clientX - r.left) * canvas.width / r.width - canvas.width / 2) / scale,
+              (canvas.height / 2 - (event.clientY - r.top) * canvas.height / r.height) / scale];
+  });
+  window.addEventListener('keydown', event => {
+    if (auto.checked || !frame) return;
+    const delta = {ArrowLeft: [-.012, 0], ArrowRight: [.012, 0], ArrowUp: [0, .012], ArrowDown: [0, -.012]}[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    center = (center || frame.paddle.slice(0, 2)).map((x, i) => x + delta[i]);
+  });
+  async function tick() {
+    const request = next || (!paused ? {command: 'step', paddle: auto.checked ? null : center || frame.paddle.slice(0, 2)} : null);
+    next = null;
+    try {
+      if (request) {
+        const response = await fetch('/update', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(request)
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Simulator error');
+        draw(data);
+      }
+    } catch (error) {
+      status.textContent = error.message;
+      next = next || {command: 'view'};
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    setTimeout(tick, 1000 / 60);
+  }
+  tick();
+</script>
+</html>

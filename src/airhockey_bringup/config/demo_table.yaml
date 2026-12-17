@@ -1,0 +1,10 @@
+# Synthetic geometry. Use with prediction.launch.py demo:=true only.
+/**:
+  ros__parameters:
+    table_length: 0.73152
+    table_width: 0.38735
+    goal_width: 0.13716
+    puck_radius: 0.016
+    paddle_radius: 0.0275
+    defense_line_x: -0.260
+    strike_travel: 0.025

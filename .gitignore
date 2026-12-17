@@ -1,0 +1,36 @@
+# ROS 2 build output (recreated every time you run colcon build)
+build/
+install/
+log/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# local tuning logs
+gripper_trials.csv
+
+# demo build output (colcon --build-base build-demo ...)
+build-demo/
+install-demo/
+log-demo/
+
+# Local recordings, captures, and station-specific calibration
+/bags/
+/output/
+*.db3
+*.mcap
+/setup_overhead_view.pptx
+/src/vision/setup_overhead_view.pptx
+/src/vision/calibration/camera_pose_debug.png
+/table_live.yaml
+/table_to_base_live.yaml
+/table_points.yaml
+/ur7e_live.yaml
+
+# Local Python environments and credential files
+.venv/
+.env
+.env.*
+!.env.example

@@ -1,0 +1,32 @@
+# Puck detection + filter for the IMX219 tracker on the Jetson (jetson_tracker_imx219.py, read
+# without ROS). The IMX219 counterpart of vision.yaml: same parameter names and meaning.
+# Table geometry comes from table.yaml, as on the PC.
+jetson_tracker_imx219:
+  ros__parameters:
+    max_reprojection_error_px: 2.0
+    # GREEN puck, OpenCV HSV (H 0-179). Copied from the webcam's tuning as a start: RETUNE for
+    # the IMX219 under the lab light with `check_camera_imx219.py --detect` (prints the puck's
+    # HSV percentiles) after the exposure and white balance (camera_imx219.py) are settled.
+    # Red puck instead: hsv_low [170, 95, 60], hsv_high [12, 255, 255] (H wraps around 0).
+    hsv_low: [45, 100, 55]
+    hsv_high: [85, 255, 255]
+    # Pixel sizes at 1280x720 (by blob AREA). With the 130 deg lens the puck at rest is only
+    # ~10-20 px in radius, depending on the mount height.
+    min_radius_px: 3.0
+    max_radius_px: 60.0
+    min_fill: 0.25
+    min_circularity: 0.25
+    size_ratio_min: 0.5
+    size_ratio_max: 2.5
+    process_noise: 0.5           # m/s^2 (continuous time: the same value works at 60 fps)
+    measurement_noise: 0.002     # m
+    lost_timeout: 0.20
+    acquire_samples: 3           # 50 ms to TRACKING at 60 fps
+    wall_restitution: 1.0
+    linear_drag: 0.0
+    wall_restitution_std: 0.0
+    # Search window (speed): constants at the top of src/vision/vision/puck_detector_imx219.py.
+    auto_calibration.enabled: true   # re-measure the camera pose from the two tags every period
+    auto_calibration.period: 1.0
+    auto_calibration.window: 5
+    auto_calibration.jump_px: 3.0

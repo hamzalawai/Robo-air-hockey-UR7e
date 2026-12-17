@@ -1,0 +1,39 @@
+/**:
+  ros__parameters:
+    move_time_gain: 4.1      # seconds/sqrt(m) at 75%, from checked station trajectories
+    hysteresis: 0.004
+    extra_latency: 0.0       # Measured sensor-to-frame delivery delay, seconds
+    horizon: 2.5
+
+trajectory_predictor_node:
+  ros__parameters:
+    max_bounces: 4
+    wall_restitution: 0.80    # station replay, includes 0.60–1.00 bank scenarios
+    linear_drag: 0.0          # Per second. Copy here and to vision after reviewing a fit.
+    wall_restitution_std: 0.20
+    min_speed: 0.05
+    max_capture_age: 0.20
+    max_detection_gap: 0.10
+    future_tolerance: 0.03
+
+intercept_planner_node:
+  ros__parameters:
+    max_capture_age: 0.20
+    future_tolerance: 0.03
+    commit_window: 3
+    commit_tolerance: 0.012
+    max_commit_std: 0.024
+    offense.acceleration: 1.6     # nominal m/s² used to judge a feasible return
+    offense.dispatch_margin: 0.070  # seconds per action before the arm can move
+    offense.slow_puck_speed: 0.14   # m/s below which offense stages a powered shot on our half
+    offense.retry_delay: 1.0      # seconds after a completed stroke before another swing
+    strike_lead: 0.16
+    strike_max_speed: 0.32        # nominal m/s at contact, before driver scaling
+    shot_speed: 0.50
+    impact_restitution: 0.65
+    # Fallback for the synthetic demo and configurations without a measured play box.
+    block_half_width: 0.14
+    block_all_shots: true
+    # Upper bound on shading. Box defense also preserves overlap with a centered puck.
+    preposition_gain: 4.0
+    preposition_half_width: 0.060

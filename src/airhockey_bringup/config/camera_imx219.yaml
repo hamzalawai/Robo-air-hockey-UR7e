@@ -1,0 +1,27 @@
+# Overhead IMX219-130 camera (Seeed, 130 deg lens) on the Jetson Orin Nano + the USB link to the lab PC.
+# The IMX219 counterpart of camera.yaml. Two readers, each takes its own section:
+#   jetson_tracker_imx219  the Jetson programs, read WITHOUT ROS (jetson_tracker_imx219.py,
+#                          check_camera_imx219.py, calibration/calibrate_*_imx219.py)
+#   puck_tracker_node      the receiver on the lab PC (puck_tracker_node_imx219.py, started by
+#                          vision_imx219.launch.py)
+jetson_tracker_imx219:
+  ros__parameters:
+    # Camera settings (exposure, gain, size, white balance, ...) are constants at the top of
+    # src/vision/vision/camera_imx219.py; the search window's are at the top of
+    # puck_detector_imx219.py. To override one from here, use its parameter name
+    # (e.g. camera.exposure_us: 2000), as listed in CAMERA_DEFAULTS and jetson_tracker DEFAULTS.
+    link.listen_port: 5005       # HELLO / PING from the PC
+    link.pc_host: 192.168.55.100 # the PC end of the USB link (the PC's HELLO overrides it)
+    link.pc_port: 5006
+    debug.jpeg_quality: 70       # /vision/debug_image, drawn on the Jetson, sent while subscribed
+    image.jpeg_quality: 90       # /vision/overhead/image_raw (record_images:=true)
+
+puck_tracker_node:
+  ros__parameters:
+    link.jetson_host: 192.168.55.1   # the Jetson end of the USB link (vision_imx219.launch.py jetson_host:=)
+    link.jetson_port: 5005
+    link.listen_port: 5006
+    link.timeout: 0.5            # s without data -> warn and publish one LOST puck state
+    debug_fps: 15.0              # /vision/debug_image rate while somebody subscribes
+    debug_scale: 0.5             # 640x360
+    image_fps: 30.0              # /vision/overhead/image_raw rate (record_images:=true)

@@ -1,0 +1,17 @@
+# Overhead USB webcam (Tewiky 1080p) on the lab PC. Wrist RealSense settings live in ur7e/pick.launch.py.
+# The capture mode must match src/vision/calibration/intrinsics.yaml (1920x1080).
+puck_tracker_node:
+  ros__parameters:
+    camera.device: auto        # auto = the webcam's /dev/v4l/by-id name; or /dev/video0, 0, ...
+    camera.width: 1920
+    camera.height: 1080
+    camera.fps: 30             # MJPEG; the webcam does 1080p at 30 fps only in MJPEG
+    # Fixed colour and exposure, set by the tracker at startup (0 = leave the webcam's own).
+    # Auto white balance shifted the puck's hue from ~40 to ~28 between frames (2026-12-08),
+    # out of the hsv range; auto exposure ran ~31 ms, smearing a fast puck into a streak.
+    camera.power_line_hz: 60   # US mains; the webcam defaulted to 50 Hz (flicker)
+    camera.white_balance_k: 4000
+    camera.exposure_100us: 60  # 6 ms. Brighter room -> can go shorter; darker -> raise gain
+    camera.gain: 40            # 0-63
+    # camera.publish_images is set by vision.launch.py's record_images:=true|false. Don't add
+    # it here: a node-named entry in this file would override the launch argument.

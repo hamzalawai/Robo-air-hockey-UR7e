@@ -1,0 +1,25 @@
+parent_frame: table
+child_frame: overhead_camera
+translation:
+- 0.10240199126052543
+- 0.33018987160708824
+- 0.6262663745926969
+rotation_xyzw:
+- -0.02367824584759354
+- -0.9811538312289012
+- 0.18757654935169393
+- 0.03989408818034771
+convention: playing_surface_center
+puck_plane_z: 0.0027
+rms_reprojection_error_px: 0.9639373054944783
+image_size:
+- 1920
+- 1080
+marker_ids:
+- 0
+- 1
+marker_centers_px:
+- - 1305.6512451171875
+  - 170.4739532470703
+- - 487.07586669921875
+  - 990.400390625

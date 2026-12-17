@@ -1,0 +1,22 @@
+Overhead camera setup (lab PC)
+==============================
+
+Camera: Tewiky Full HD USB webcam, plugged into the lab PC. Linux sees it as
+"USB CAMERA" (uvcvideo): /dev/video0 + /dev/video1 (metadata), stable name
+/dev/v4l/by-id/usb-USB_CAMERA_USB_CAMERA_*-video-index0. The wrist RealSense adds
+its own /dev/video* nodes; the numbers can change when cameras are re-plugged, so
+vision/usb_camera.py finds the webcam by its by-id name (device: auto).
+
+Mode: 1920x1080 MJPEG at 30 fps (verified on the lab PC, 2026-12-07: 29.8 fps).
+YUYV (OpenCV's default) is only a few fps at 1080p, so MJPEG is always requested.
+Do not set CAP_PROP_BUFFERSIZE=1: with this driver it halves the rate to ~15 fps.
+In dim light the webcam lowers its own frame rate.
+
+Software: the lab's "ros2" distrobox (ROS 2 Humble, Python 3.10, OpenCV 4.5.4 with
+ArUco). The host itself has no Python OpenCV, so run everything inside the distrobox.
+
+Intrinsics: src/vision/calibration/intrinsics.yaml, 1920x1080, 0.74 px RMS, from
+checkerboard photos (9x6 squares of 23 mm) calibrated on Windows. Installed to
+share/vision/calibration/ so the launch file finds it.
+
+For the optional IMX219 camera and Jetson pipeline, see ../jetson-guide.md.

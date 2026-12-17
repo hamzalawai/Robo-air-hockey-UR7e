@@ -1,0 +1,12 @@
+# Shared table geometry, loaded by every node (use the "/**" wildcard so all nodes get it).
+# All values in meters, TABLE frame (see README "Coordinate frames").
+/**:
+  ros__parameters:
+    table_length: 0.786      # playing surface, measured 2026-12-07 (was 0.73152 = 28.8 in)
+    table_width: 0.396       # playing surface, measured 2026-12-07 (was 0.38735 = 15.25 in)
+    corner_radius: 0.08      # measured rail corner radius for play-box returns and offensive bank shots
+    goal_width: 0.13716      # approx. 5.4 in, centered on y = 0
+    puck_radius: 0.020       # green puck: 4 cm diameter, 2.7 mm thick (measured 2026-12-08)
+    paddle_radius: 0.0275    # Measured for the striker used on Nov 25. Recheck if changed.
+    defense_line_x: -0.284   # place point (red semicircle tip, -0.344) + 6 cm toward the center (demo), 2026-12-08
+    strike_travel: 0.025     # Pre-position and follow-through distance on each side of contact.

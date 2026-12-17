@@ -1,0 +1,32 @@
+# Where the two table ArUco tags are, in the TABLE frame. Fill in every null with a
+# measurement, then use this ONE file for both cameras:
+#   overhead webcam : python3 src/vision/calibration/calibrate_extrinsics.py --layout <this file>
+#   wrist RealSense : ros2 run vision table_to_base_aruco --layout <this file> --output table_to_base_live.yaml
+#
+# TABLE frame: origin = center of the playing surface, +x toward the OPPONENT's goal
+# (away from the robot), +y to the left when standing behind the robot's goal looking
+# across the table, +z up. Meters and degrees.
+# 2026-12-09: tag centers 44.5 cm apart in x AND y (assumed centered on the table): the
+#   spacing that fits both the webcam (0.96 px RMS) and the wrist RealSense (0.77 px).
+#   Tape said 44.0 x 46.6 cm; with 46.6 neither camera fit (2.4-2.5 px). The older notes below came from the webcam with
+#   the wrong 6 cm tag size, which scaled everything ~15 % too large.
+# 2026-12-07, playing surface 78.6 x 39.6 cm. Tags in opposite corners:
+#   tag 0 = corner closest to the robot (x < 0, y < 0), tag 1 = the opposite corner.
+#   |y| = 0.233 measured (23.3 cm from the center line).
+#   |x| = 0.240 from the overhead webcam (tags fit to 0.77 px RMS): the tag centers are
+#   ~15.3 cm in from the end of the playing surface. The tape measurement "10.45 cm from
+#   the edge" (|x| = 0.2885) fits at 6.6 px and makes the tags 74 cm apart, but the camera
+#   measures 68 cm. Re-measure edge-of-playing-surface -> tag CENTER to confirm.
+#   rotation_deg also from the webcam (tag 0 ~3 deg, tag 1 ~-81 deg in a tilted view).
+dictionary: DICT_4X4_50
+marker_side_m: 0.056       # outer black square of the printed tag (ruler, 2026-12-09; was 0.06)
+rail_height_m: 0.0158      # tag top surface 1.58 cm above the playing surface (re-measured 2026-12-08; was 2 cm)
+puck_thickness_m: 0.0027   # green puck, 2.7 mm thick, 4 cm diameter (measured 2026-12-08); tracked plane = its top
+markers:
+  - id: 0                  # corner closest to the robot
+    center_xy_m: [-0.2225, -0.2225]
+    rotation_deg: -90      # counterclockwise; 0 = tag's right edge toward +x, top toward +y
+                           # (re-placed 2026-12-08: was 0)
+  - id: 1                  # opposite corner (far end)
+    center_xy_m: [0.2225, 0.2225]
+    rotation_deg: 90       # re-placed 2026-12-08: was -90

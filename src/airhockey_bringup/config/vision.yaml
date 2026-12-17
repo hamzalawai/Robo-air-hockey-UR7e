@@ -1,0 +1,30 @@
+calibration_node:
+  ros__parameters:
+    max_reprojection_error_px: 2.0
+
+puck_tracker_node:
+  ros__parameters:
+    max_reprojection_error_px: 2.0
+    # GREEN puck (OpenCV HSV: H 0-179), tuned 2026-12-08 with the webcam settings in
+    # camera.yaml (white balance 4000 K, 6 ms exposure): puck H 55-67, S >= 124, V >= 59;
+    # table H <= 35 and S mostly < 90. S >= 80 also let in specks beside the striker.
+    # Retune (and keep camera.yaml's settings) if the lighting or the webcam changes.
+    # Red puck instead: hsv_low [170, 95, 60], hsv_high [12, 255, 255] (H wraps around 0).
+    hsv_low: [45, 100, 55]   # minimum brightness for the brighter green puck
+    hsv_high: [85, 255, 255]
+    # The puck is the only green thing on the table, so the shape test is loose: a fast
+    # puck is a motion-blurred streak (1.5 m/s: ~9 cm at auto exposure, ~1 cm at 6 ms).
+    # Sizes are by blob AREA (radius of a disc of the same area), not the enclosing circle.
+    min_radius_px: 3.0
+    max_radius_px: 120.0     # puck at rest is ~40 px
+    min_fill: 0.25           # area / enclosing circle (round puck ~0.9, 9 cm streak ~0.5)
+    min_circularity: 0.25    # 4 pi area / perimeter^2 (thin tape strips are below 0.2)
+    size_ratio_min: 0.5      # blob size on the table vs the 2 cm puck radius
+    size_ratio_max: 2.5
+    process_noise: 5.0        # m/s^2, tuned on Dec 9 detections to follow velocity changes
+    measurement_noise: 0.002 # m
+    lost_timeout: 0.20
+    acquire_samples: 3
+    wall_restitution: 0.80
+    linear_drag: 0.0
+    wall_restitution_std: 0.20
