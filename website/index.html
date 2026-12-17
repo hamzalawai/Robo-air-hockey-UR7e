@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robo Air Hockey · UR7e</title>
+  <meta name="description" content="A UC Berkeley Intro to Robotics project: a UR7e robot arm that tracks, predicts, and returns air hockey shots.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top">Robo Air Hockey</a>
+    <nav>
+      <a href="#demo">Demo</a>
+      <a href="#how">How it works</a>
+      <a href="#sim">Simulator</a>
+      <a href="#results">Results</a>
+      <a href="#team">Team</a>
+      <a class="nav-cta" href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Code</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">UC Berkeley · Intro to Robotics · Final project</p>
+      <h1>A UR7e robot arm that plays air hockey</h1>
+      <p class="lede">An overhead camera tracks the puck. Our software predicts where direct and bank shots will cross, moves the striker to block, and times a return shot toward the opposite goal.</p>
+      <div class="cta-row">
+        <a class="button primary" href="#sim">Play the simulator</a>
+        <a class="button" href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">View on GitHub</a>
+      </div>
+      <svg class="hero-rink" viewBox="0 0 800 400" aria-hidden="true">
+        <rect x="20" y="20" width="760" height="360" rx="70" class="rink"/>
+        <line x1="400" y1="20" x2="400" y2="380" class="midline"/>
+        <line x1="20" y1="134" x2="20" y2="266" class="goal"/>
+        <line x1="780" y1="134" x2="780" y2="266" class="goal"/>
+        <line x1="130" y1="20" x2="130" y2="380" class="defense"/>
+        <path d="M640 110 L360 380 M360 380 L130 168" class="path" pathLength="1"/>
+        <circle cx="640" cy="110" r="16" class="puck"/>
+        <circle cx="130" cy="176" r="24" class="paddle"/>
+      </svg>
+    </section>
+
+    <section id="demo" class="section">
+      <h2>Demo</h2>
+      <!-- To add your demo video: upload it to YouTube, then replace the
+           .video-placeholder div below with:
+           <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Robo Air Hockey demo"
+                   allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+           Or put an .mp4 in website/media/ and use <video src="media/demo.mp4" controls></video> -->
+      <div class="video">
+        <div class="video-placeholder">Demo video coming soon</div>
+      </div>
+    </section>
+
+    <section id="how" class="section">
+      <h2>How it works</h2>
+      <p class="section-lede">Three ROS 2 packages run the pipeline from camera frames to arm motion. A shared table frame centered on the playing surface, in meters, ties them together. The arm controller converts targets into the robot's base frame.</p>
+
+      <ol class="pipeline">
+        <li class="stage">
+          <span class="stage-num">1</span>
+          <h3>Track</h3>
+          <p class="pkg"><code>vision</code></p>
+          <p>A 1080p overhead webcam at 30 fps finds the puck with color segmentation. ArUco markers register the camera to the table. A Kalman filter estimates puck position and velocity in table coordinates.</p>
+        </li>
+        <li class="stage">
+          <span class="stage-num">2</span>
+          <h3>Plan</h3>
+          <p class="pkg"><code>prediction</code></p>
+          <p>A puck model with wall bounces and drag predicts where the puck will cross the defense line. The planner picks a block or a timed strike based on the puck's motion and feedback from the arm.</p>
+        </li>
+        <li class="stage">
+          <span class="stage-num">3</span>
+          <h3>Move</h3>
+          <p class="pkg"><code>ur7e</code></p>
+          <p>Each target is checked against a safety zone. MoveIt then plans a straight Cartesian path at play height, and forward kinematics checks every point before the arm moves.</p>
+        </li>
+      </ol>
+
+      <div class="split">
+        <div>
+          <h3>Startup: pick and place</h3>
+          <p>Each session starts with the arm picking up its own striker. A wrist-mounted RealSense finds the blue square on the striker and the red goal crease in its point cloud. The Robotiq Hand-E gripper grabs the striker, lifts it, and sets it down at the front of the crease. The arm saves that height and orientation for play.</p>
+        </div>
+        <div>
+          <h3>Integration</h3>
+          <p><code>airhockey_msgs</code> defines the shared messages, such as <code>PuckState</code>, <code>PaddleTarget</code>, and <code>ArmStatus</code>. <code>airhockey_bringup</code> holds the launch files and the table, camera, and planner settings. One launch file runs a guided station startup.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sim" class="section">
+      <h2>Try the simulator</h2>
+      <p class="section-lede">This runs our puck model, Kalman filter, and intercept planner in your browser. It uses the same Python code as the robot, loaded with <a href="https://pyodide.org">Pyodide</a>. Each shot gets random speed, angle, friction, bounce, sensor noise, and delay.</p>
+
+      <div class="sim-card">
+        <div class="controls">
+          <button id="direct" disabled>Direct shot</button>
+          <button id="bank" disabled>Bank shot</button>
+          <button id="pause" aria-pressed="false" disabled>Pause</button>
+          <label><input id="auto" type="checkbox" checked> Autopilot</label>
+          <label><input id="strike" type="checkbox" checked> Strikes</label>
+        </div>
+        <div class="rink-wrap">
+          <canvas id="rink" width="900" height="506" aria-label="Top view of the puck, paddle and predicted path"></canvas>
+          <button id="load" class="button primary load">Load simulator (about 12 MB)</button>
+        </div>
+        <output id="status">Not loaded</output>
+        <p class="legend"><span class="dot puck"></span> puck <span class="dot est"></span> estimate <span class="dash"></span> predicted path <span class="dot paddle"></span> robot paddle. Turn off autopilot to move the paddle with your pointer or arrow keys.</p>
+      </div>
+    </section>
+
+    <section id="results" class="section">
+      <h2>Results</h2>
+      <p class="section-lede">These come from 2,000 randomized simulated shots (seed 7), using the benchmark in <code>tools/benchmark_sim.py</code>. They measure the software under the simulator's assumptions. They are not results from the physical table.</p>
+      <div class="stats">
+        <div class="stat"><span class="stat-value">7.8 mm</span><span class="stat-label">95th-percentile crossing error for direct shots, 150 ms before the crossing</span></div>
+        <div class="stat"><span class="stat-value">70.0 mm</span><span class="stat-label">The same measure for bank shots, which are harder to predict</span></div>
+        <div class="stat"><span class="stat-value">464 vs 329</span><span class="stat-label">Goals scored with strikes on vs blocking only, in the same 2,000 trials</span></div>
+        <div class="stat"><span class="stat-value">0.74 px</span><span class="stat-label">RMS reprojection error of the overhead camera's lens calibration</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Hardware and software</h2>
+      <div class="split">
+        <ul class="list">
+          <li>Universal Robots UR7e arm</li>
+          <li>Robotiq Hand-E gripper holding the striker</li>
+          <li>Intel RealSense wrist camera for pickup</li>
+          <li>1080p USB overhead webcam, or a Jetson with an IMX219 camera</li>
+          <li>Printed ArUco markers for table registration</li>
+        </ul>
+        <ul class="list">
+          <li>ROS 2 Humble and MoveIt</li>
+          <li>OpenCV for detection and calibration</li>
+          <li>NumPy puck physics and Kalman filter</li>
+          <li>pytest suites for every package</li>
+          <li>Offline simulator, benchmarks, and a Gymnasium environment</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="team" class="section">
+      <h2>Team</h2>
+      <!-- Replace each card with a real team member: name, role, and optional link. -->
+      <div class="team">
+        <div class="member"><div class="avatar"></div><h3>Team member</h3><p>Role</p></div>
+        <div class="member"><div class="avatar"></div><h3>Team member</h3><p>Role</p></div>
+        <div class="member"><div class="avatar"></div><h3>Team member</h3><p>Role</p></div>
+        <div class="member"><div class="avatar"></div><h3>Team member</h3><p>Role</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Robo Air Hockey · UC Berkeley Intro to Robotics · <a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Source on GitHub</a></p>
+  </footer>
+
+  <script src="sim.js"></script>
+</body>
+</html>

@@ -34,3 +34,6 @@ log-demo/
 .env
 .env.*
 !.env.example
+
+# Built website (python website/build.py)
+_site/
