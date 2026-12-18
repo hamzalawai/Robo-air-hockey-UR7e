@@ -1,6 +1,6 @@
-# Robo-air-hockey
+# Robot Air Hockey
 
-Robo-air-hockey is a UC Berkeley Intro to Robotics project that uses a UR7e robot arm to play air hockey. An overhead camera tracks the puck. The software predicts where direct and bank shots will go, moves the striker to block, and looks for a timed return toward the opposite goal. A wrist-mounted RealSense camera helps the arm pick up the striker and place it on the table at startup.
+Can a robotic arm play air hockey against a person? In this project, we use a 6 DOF UR7e robotic arm to play air hockey. An overhead camera tracks the puck. The software predicts where direct and bank shots will go, moves the striker to block, and looks for a timed return toward the opposite goal. A wrist-mounted RealSense camera helps the arm pick up the striker and place it on the table at startup.
 
 ## Try it in a browser
 
