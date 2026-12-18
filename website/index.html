@@ -1,22 +1,43 @@
 <!doctype html>
 <html lang="en">
+<!--
+  HOW TO EDIT THIS REPORT
+  Search for your name to find your parts. Each placeholder looks like this:
+
+      <div class="todo" data-owner="Parth"><p>Question to answer.</p></div>
+
+  Replace the whole <div class="todo">…</div> with your own text:
+
+      <p>First paragraph.</p>
+      <p>Second paragraph.</p>
+
+  Pictures: put the file in website/media/, then replace a <figure> placeholder with
+      <figure><img src="media/photo.jpg" alt="What the photo shows"><figcaption>Caption</figcaption></figure>
+  Video file:
+      <div class="video"><video src="media/demo.mp4" controls></video></div>
+  YouTube video:
+      <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Robot air hockey demo" allowfullscreen></iframe></div>
+
+  Every push to main that changes website/ updates the live site.
+-->
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Robo Air Hockey · UR7e</title>
+  <title>Robot Air Hockey · UR7e</title>
   <meta name="description" content="A UC Berkeley Intro to Robotics project: a UR7e robot arm that tracks, predicts, and returns air hockey shots.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="nav">
-    <a class="brand" href="#top">Robo Air Hockey</a>
-    <nav>
-      <a href="#demo">Demo</a>
-      <a href="#how">How it works</a>
-      <a href="#sim">Simulator</a>
+    <a class="brand" href="#top">Robot Air Hockey</a>
+    <nav aria-label="Report sections">
+      <a href="#introduction">Introduction</a>
+      <a href="#design">Design</a>
+      <a href="#implementation">Implementation</a>
       <a href="#results">Results</a>
+      <a href="#conclusion">Conclusion</a>
       <a href="#team">Team</a>
-      <a class="nav-cta" href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Code</a>
+      <a href="#materials">Materials</a>
     </nav>
   </header>
 
@@ -24,9 +45,9 @@
     <section class="hero">
       <p class="eyebrow">UC Berkeley · Intro to Robotics · Final project</p>
       <h1>A UR7e robot arm that plays air hockey</h1>
-      <p class="lede">An overhead camera tracks the puck. Our software predicts where direct and bank shots will cross, moves the striker to block, and times a return shot toward the opposite goal.</p>
+      <p class="lede">An overhead camera tracks the puck. Our software predicts where direct and bank shots will go, moves the striker to block, and looks for a timed return toward the opposite goal.</p>
       <div class="cta-row">
-        <a class="button primary" href="#sim">Play the simulator</a>
+        <a class="button primary" href="#simulator">Play the simulator</a>
         <a class="button" href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">View on GitHub</a>
       </div>
       <svg class="hero-rink" viewBox="0 0 800 400" aria-hidden="true">
@@ -35,65 +56,195 @@
         <line x1="20" y1="134" x2="20" y2="266" class="goal"/>
         <line x1="780" y1="134" x2="780" y2="266" class="goal"/>
         <line x1="130" y1="20" x2="130" y2="380" class="defense"/>
-        <path d="M640 110 L360 380 M360 380 L130 168" class="path" pathLength="1"/>
+        <path d="M640 110 L360 364 L154 190" class="path"/>
         <circle cx="640" cy="110" r="16" class="puck"/>
         <circle cx="130" cy="176" r="24" class="paddle"/>
       </svg>
     </section>
 
-    <section id="demo" class="section">
-      <h2>Demo</h2>
-      <!-- To add your demo video: upload it to YouTube, then replace the
-           .video-placeholder div below with:
-           <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Robo Air Hockey demo"
-                   allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-           Or put an .mp4 in website/media/ and use <video src="media/demo.mp4" controls></video> -->
-      <div class="video">
-        <div class="video-placeholder">Demo video coming soon</div>
-      </div>
+    <!-- ==================== 1. INTRODUCTION (Kirill) ==================== -->
+    <section id="introduction" class="section">
+      <h2>1. Introduction</h2>
+
+      <h3>1.1 Project goal</h3>
+      <div class="todo" data-owner="Kirill"><p>Describe the end goal of the project.</p></div>
+
+      <h3>1.2 Why it is interesting</h3>
+      <div class="todo" data-owner="Kirill"><p>Why is this an interesting project? What interesting problems did we need to solve to make it work?</p></div>
+
+      <h3>1.3 Real-world applications</h3>
+      <div class="todo" data-owner="Kirill"><p>In what real-world robotics applications could this work be useful?</p></div>
     </section>
 
-    <section id="how" class="section">
-      <h2>How it works</h2>
-      <p class="section-lede">Three ROS 2 packages run the pipeline from camera frames to arm motion. A shared table frame centered on the playing surface, in meters, ties them together. The arm controller converts targets into the robot's base frame.</p>
+    <!-- ==================== 2. DESIGN (Hamza & Parth) ==================== -->
+    <section id="design" class="section">
+      <h2>2. Design</h2>
 
-      <ol class="pipeline">
-        <li class="stage">
-          <span class="stage-num">1</span>
-          <h3>Track</h3>
-          <p class="pkg"><code>vision</code></p>
-          <p>A 1080p overhead webcam at 30 fps finds the puck with color segmentation. ArUco markers register the camera to the table. A Kalman filter estimates puck position and velocity in table coordinates.</p>
-        </li>
-        <li class="stage">
-          <span class="stage-num">2</span>
-          <h3>Plan</h3>
-          <p class="pkg"><code>prediction</code></p>
-          <p>A puck model with wall bounces and drag predicts where the puck will cross the defense line. The planner picks a block or a timed strike based on the puck's motion and feedback from the arm.</p>
-        </li>
-        <li class="stage">
-          <span class="stage-num">3</span>
-          <h3>Move</h3>
-          <p class="pkg"><code>ur7e</code></p>
-          <p>Each target is checked against a safety zone. MoveIt then plans a straight Cartesian path at play height, and forward kinematics checks every point before the arm moves.</p>
-        </li>
-      </ol>
-
-      <div class="split">
-        <div>
-          <h3>Startup: pick and place</h3>
-          <p>Each session starts with the arm picking up its own striker. A wrist-mounted RealSense finds the blue square on the striker and the red goal crease in its point cloud. The Robotiq Hand-E gripper grabs the striker, lifts it, and sets it down at the front of the crease. The arm saves that height and orientation for play.</p>
-        </div>
-        <div>
-          <h3>Integration</h3>
-          <p><code>airhockey_msgs</code> defines the shared messages, such as <code>PuckState</code>, <code>PaddleTarget</code>, and <code>ArmStatus</code>. <code>airhockey_bringup</code> holds the launch files and the table, camera, and planner settings. One launch file runs a guided station startup.</p>
-        </div>
+      <h3>2.1 Design criteria and desired functionality</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Area</th><th scope="col">Criteria</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Pick and place</th><td><div class="todo" data-owner="Hamza &amp; Parth"><p>What must pickup and placement achieve?</p></div></td></tr>
+            <tr><th scope="row">Vision</th><td><div class="todo" data-owner="Hamza &amp; Parth"><p>What must the cameras detect, and how accurately?</p></div></td></tr>
+            <tr><th scope="row">Tracking</th><td><div class="todo" data-owner="Hamza &amp; Parth"><p>What must puck tracking and prediction achieve?</p></div></td></tr>
+            <tr><th scope="row">Offense and defense</th><td><div class="todo" data-owner="Hamza &amp; Parth"><p>What counts as a successful block or return?</p></div></td></tr>
+          </tbody>
+        </table>
       </div>
+
+      <h3>2.2 Our design</h3>
+      <div class="todo" data-owner="Hamza &amp; Parth"><p>Describe the design we chose.</p></div>
+
+      <h3>2.3 Design choices and trade-offs</h3>
+      <div class="todo" data-owner="Hamza &amp; Parth"><p>What choices did we make when we formulated the design? What trade-offs did we have to make?</p></div>
+
+      <h3>2.4 Robustness, durability, and efficiency</h3>
+      <div class="todo" data-owner="Hamza &amp; Parth"><p>How do these choices affect how well the project would meet the criteria of a real engineering application?</p></div>
     </section>
 
-    <section id="sim" class="section">
-      <h2>Try the simulator</h2>
-      <p class="section-lede">This runs our puck model, Kalman filter, and intercept planner in your browser. It uses the same Python code as the robot, loaded with <a href="https://pyodide.org">Pyodide</a>. Each shot gets random speed, angle, friction, bounce, sensor noise, and delay.</p>
+    <!-- ==================== 3. IMPLEMENTATION (everyone) ==================== -->
+    <section id="implementation" class="section">
+      <h2>3. Implementation</h2>
 
+      <!-- ---------- 3.1 Pick & Place (Parth) ---------- -->
+      <article id="pick-place" class="part">
+        <h3>3.1 Pick and place</h3>
+        <h4>Hardware</h4>
+        <div class="todo" data-owner="Parth"><p>Describe the hardware used or built for pick and place.</p></div>
+        <figure class="todo" data-owner="Parth"><p>Photo or diagram: gripper, striker, and wrist camera</p></figure>
+        <h4>Parts</h4>
+        <ul>
+          <li>Universal Robots UR7e arm</li>
+          <li>Robotiq Hand-E gripper</li>
+          <li>Wrist-mounted Intel RealSense camera</li>
+          <li>Striker with a foam cube and a blue square on top</li>
+        </ul>
+        <h4>Software</h4>
+        <p>The <code>ur7e</code> package picks up the striker at the start of a session:</p>
+        <ol>
+          <li>Open the gripper, then find the striker and the red goal crease in the wrist camera's point cloud.</li>
+          <li>Move the camera directly above the cube and detect it again.</li>
+          <li>Move over the cube, descend slowly, and close the gripper.</li>
+          <li>Lift the striker and take a closer look at the crease.</li>
+          <li>Move over the front point of the crease and lower the striker until it just touches the table.</li>
+          <li>Keep holding the striker, and save the wrist height and orientation for play.</li>
+        </ol>
+        <div class="todo" data-owner="Parth"><p>Describe the pick-and-place software in detail, and add any other visuals.</p></div>
+      </article>
+
+      <!-- ---------- 3.2 Vision & Detection (Ash) ---------- -->
+      <article id="vision" class="part">
+        <h3>3.2 Vision and detection</h3>
+        <h4>Hardware</h4>
+        <div class="todo" data-owner="Ash"><p>Describe the camera setup and anything built to mount it.</p></div>
+        <figure class="todo" data-owner="Ash"><p>Photo or diagram: overhead camera and table markers</p></figure>
+        <h4>Parts</h4>
+        <ul>
+          <li>Overhead USB webcam, 1920 × 1080 at 30 fps</li>
+          <li>Optional Jetson with an IMX219 camera</li>
+          <li>Printed ArUco markers</li>
+        </ul>
+        <h4>Software</h4>
+        <p>The <code>vision</code> package finds the puck by color. Camera calibration and the ArUco markers convert its position from image pixels to table coordinates.</p>
+        <div class="todo" data-owner="Ash"><p>Describe the calibration and detection software in detail, and add a flow chart or sample detection images.</p></div>
+      </article>
+
+      <!-- ---------- 3.3 Planning & Estimation (Hamza) ---------- -->
+      <article id="planning" class="part">
+        <h3>3.3 Planning and estimation</h3>
+        <h4>Hardware</h4>
+        <div class="todo" data-owner="Hamza"><p>Describe any hardware this part relies on, such as the lab PC.</p></div>
+        <figure class="todo" data-owner="Hamza"><p>Diagram: predicted puck path with wall bounces</p></figure>
+        <h4>Parts</h4>
+        <div class="todo" data-owner="Hamza"><p>List the parts and libraries used here.</p></div>
+        <h4>Software</h4>
+        <p>A Kalman filter estimates the puck's position and velocity. The <code>prediction</code> package then models wall bounces to forecast where the puck is heading and when it will arrive.</p>
+        <div class="todo" data-owner="Hamza"><p>Describe the Kalman filter, puck model, and planner in detail.</p></div>
+      </article>
+
+      <!-- ---------- 3.4 Defense & Offense (Kirill) ---------- -->
+      <article id="defense-offense" class="part">
+        <h3>3.4 Defense and offense</h3>
+        <h4>Hardware</h4>
+        <div class="todo" data-owner="Kirill"><p>Describe the hardware used during play.</p></div>
+        <figure class="todo" data-owner="Kirill"><p>Photo or diagram: a block and a strike</p></figure>
+        <h4>Parts</h4>
+        <div class="todo" data-owner="Kirill"><p>List the parts used here.</p></div>
+        <h4>Software</h4>
+        <p>Defense moves the striker to block incoming shots. Offense also blocks, and looks for a timed return into the far goal, either directly or off a side rail.</p>
+        <div class="todo" data-owner="Kirill"><p>Describe the defense and offense logic in detail, and add a flow chart.</p></div>
+      </article>
+
+      <!-- ---------- 3.5 Complete system (everyone) ---------- -->
+      <article id="system" class="part">
+        <h3>3.5 How the complete system works</h3>
+        <ol class="flow" aria-label="Data flow during play">
+          <li><strong>Overhead camera</strong><span>Captures the table</span></li>
+          <li><strong>Puck tracker</strong><span>Detects and filters the puck</span><code>/vision/<wbr>puck_state</code></li>
+          <li><strong>Trajectory predictor</strong><span>Forecasts the puck's path</span><code>/prediction/<wbr>box_crossing</code><code>/prediction/<wbr>strike_window</code></li>
+          <li><strong>Intercept planner</strong><span>Chooses a block or strike</span><code>/prediction/<wbr>paddle_target</code></li>
+          <li><strong>Arm controller</strong><span>Checks and runs the motion</span><code>/ur7e/<wbr>arm_status</code></li>
+        </ol>
+        <p class="caption">Data flow during play. The topic under each node is what it publishes. Arm status feeds back to the predictor and planner.</p>
+        <ol>
+          <li><strong>Start up.</strong> The station launch file opens both camera feeds and starts puck tracking.</li>
+          <li><strong>Pick and place.</strong> The arm picks up the striker and places it at the goal crease.</li>
+          <li><strong>Choose a mode.</strong> The operator picks defense or offense from a menu.</li>
+          <li><strong>Track.</strong> The overhead camera follows the puck, and the filter estimates its velocity.</li>
+          <li><strong>Plan.</strong> The predictor forecasts the puck's path, and the planner picks a target for the striker.</li>
+          <li><strong>Move.</strong> The arm controller plans a straight path, checks it against the safety limits, and sends it to the arm.</li>
+        </ol>
+        <div class="todo" data-owner="Everyone"><p>Expand each step of the complete system.</p></div>
+
+        <h4>Launch files</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">File</th><th scope="col">What it starts</th></tr></thead>
+            <tbody>
+              <tr><td><code>station.launch.py</code></td><td>The guided station workflow, from camera check to play</td></tr>
+              <tr><td><code>gameplay.launch.py</code></td><td>The gameplay menu, with the striker already held at playing height</td></tr>
+              <tr><td><code>vision.launch.py</code></td><td>Overhead webcam capture and puck tracking</td></tr>
+              <tr><td><code>prediction.launch.py</code></td><td>The prediction nodes, with an optional synthetic demo</td></tr>
+              <tr><td><code>arm.launch.py</code></td><td>Table registration, pick and place, then play</td></tr>
+              <tr><td><code>pick.launch.py</code></td><td>Wrist camera and striker detection for pickup</td></tr>
+              <tr><td><code>ur7e.launch.py</code></td><td>MoveIt and the arm controller</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 4. RESULTS (Ash) ==================== -->
+    <section id="results" class="section">
+      <h2>4. Results</h2>
+
+      <h3>4.1 How well it worked</h3>
+      <div class="todo" data-owner="Ash"><p>How well did the project work? What tasks did it perform?</p></div>
+
+      <h3>4.2 Video and pictures</h3>
+      <div class="video"><div class="todo" data-owner="Ash"><p>Demo video (at least one is required)</p></div></div>
+      <div class="gallery">
+        <figure class="todo" data-owner="Ash"><p>Photo of the full setup</p></figure>
+        <figure class="todo" data-owner="Ash"><p>Photo of the robot playing</p></figure>
+      </div>
+
+      <h3>4.3 Simulation benchmark</h3>
+      <p>These numbers come from 2,000 randomized simulated shots. They measure our software under the simulator's assumptions, not performance on the physical table.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Measure</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            <tr><td>Direct shots: 95th-percentile crossing error, 150 ms ahead</td><td class="num">7.8 mm</td></tr>
+            <tr><td>Bank shots: 95th-percentile crossing error, 150 ms ahead</td><td class="num">70.0 mm</td></tr>
+            <tr><td>Goals scored with strikes enabled</td><td class="num">464</td></tr>
+            <tr><td>Goals scored with blocking only</td><td class="num">329</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="simulator">4.4 Try the simulator</h3>
+      <p>This runs our puck model, Kalman filter, and intercept planner in your browser, using the Python code from our repository. Each shot has random speed, angle, friction, bounce, sensor noise, and delay.</p>
       <div class="sim-card">
         <div class="controls">
           <button id="direct" disabled>Direct shot</button>
@@ -111,51 +262,81 @@
       </div>
     </section>
 
-    <section id="results" class="section">
-      <h2>Results</h2>
-      <p class="section-lede">These come from 2,000 randomized simulated shots (seed 7), using the benchmark in <code>tools/benchmark_sim.py</code>. They measure the software under the simulator's assumptions. They are not results from the physical table.</p>
-      <div class="stats">
-        <div class="stat"><span class="stat-value">7.8 mm</span><span class="stat-label">95th-percentile crossing error for direct shots, 150 ms before the crossing</span></div>
-        <div class="stat"><span class="stat-value">70.0 mm</span><span class="stat-label">The same measure for bank shots, which are harder to predict</span></div>
-        <div class="stat"><span class="stat-value">464 vs 329</span><span class="stat-label">Goals scored with strikes on vs blocking only, in the same 2,000 trials</span></div>
-        <div class="stat"><span class="stat-value">0.74 px</span><span class="stat-label">RMS reprojection error of the overhead camera's lens calibration</span></div>
-      </div>
+    <!-- ==================== 5. CONCLUSION (Ash) ==================== -->
+    <section id="conclusion" class="section">
+      <h2>5. Conclusion</h2>
+
+      <h3>5.1 Discussion</h3>
+      <div class="todo" data-owner="Ash"><p>Discuss the results. How well did the finished solution meet our design criteria?</p></div>
+
+      <h3>5.2 Difficulties</h3>
+      <div class="todo" data-owner="Ash"><p>Did we run into any particular difficulties?</p></div>
+
+      <h3>5.3 Flaws and future improvements</h3>
+      <div class="todo" data-owner="Ash"><p>Does the solution have any flaws or hacks? What would we improve with more time?</p></div>
     </section>
 
-    <section class="section">
-      <h2>Hardware and software</h2>
-      <div class="split">
-        <ul class="list">
-          <li>Universal Robots UR7e arm</li>
-          <li>Robotiq Hand-E gripper holding the striker</li>
-          <li>Intel RealSense wrist camera for pickup</li>
-          <li>1080p USB overhead webcam, or a Jetson with an IMX219 camera</li>
-          <li>Printed ArUco markers for table registration</li>
-        </ul>
-        <ul class="list">
-          <li>ROS 2 Humble and MoveIt</li>
-          <li>OpenCV for detection and calibration</li>
-          <li>NumPy puck physics and Kalman filter</li>
-          <li>pytest suites for every package</li>
-          <li>Offline simulator, benchmarks, and a Gymnasium environment</li>
-        </ul>
-      </div>
-    </section>
-
+    <!-- ==================== 6. TEAM (everyone writes their own) ==================== -->
     <section id="team" class="section">
-      <h2>Team</h2>
-      <!-- Replace each card with a real team member: name, role, and optional link. -->
+      <h2>6. Team</h2>
       <div class="team">
-        <div class="member"><div class="avatar"></div><h3>Team member</h3><p>Role</p></div>
-        <div class="member"><div class="avatar"></div><h3>Team member</h3><p>Role</p></div>
-        <div class="member"><div class="avatar"></div><h3>Team member</h3><p>Role</p></div>
-        <div class="member"><div class="avatar"></div><h3>Team member</h3><p>Role</p></div>
+        <div class="member">
+          <h3>Kirill</h3>
+          <div class="todo" data-owner="Kirill"><p>Short bio</p></div>
+          <h4>Contributions</h4>
+          <div class="todo" data-owner="Kirill"><p>Major contributions</p></div>
+        </div>
+        <div class="member">
+          <h3>Hamza</h3>
+          <div class="todo" data-owner="Hamza"><p>Short bio</p></div>
+          <h4>Contributions</h4>
+          <div class="todo" data-owner="Hamza"><p>Major contributions</p></div>
+        </div>
+        <div class="member">
+          <h3>Parth</h3>
+          <div class="todo" data-owner="Parth"><p>Short bio</p></div>
+          <h4>Contributions</h4>
+          <div class="todo" data-owner="Parth"><p>Major contributions</p></div>
+        </div>
+        <div class="member">
+          <h3>Ash</h3>
+          <div class="todo" data-owner="Ash"><p>Short bio</p></div>
+          <h4>Contributions</h4>
+          <div class="todo" data-owner="Ash"><p>Major contributions</p></div>
+        </div>
       </div>
+    </section>
+
+    <!-- ==================== 7. ADDITIONAL MATERIALS ==================== -->
+    <section id="materials" class="section">
+      <h2>7. Additional materials</h2>
+
+      <h3>7.1 Code, URDFs, and launch files</h3>
+      <ul>
+        <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e/tree/main/src/vision">Vision package</a></li>
+        <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e/tree/main/src/prediction">Prediction package</a></li>
+        <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e/tree/main/src/ur7e">Arm control package</a></li>
+        <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e/tree/main/src/airhockey_msgs">Message definitions</a></li>
+        <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e/tree/main/src/airhockey_bringup/launch">System launch files</a> and <a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e/tree/main/src/ur7e/launch">arm launch files</a></li>
+      </ul>
+      <div class="todo" data-owner="Hamza"><p>Add any URDFs, or say which existing robot description we used.</p></div>
+
+      <h3>7.2 CAD models</h3>
+      <div class="todo" data-owner="Ash"><p>Add CAD models for any hardware we designed.</p></div>
+
+      <h3>7.3 Additional videos, images, and data</h3>
+      <div class="todo" data-owner="Ash"><p>Add any other videos, images, or data from the finished solution.</p></div>
+
+      <h3>7.4 Links</h3>
+      <ul>
+        <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Project repository on GitHub</a></li>
+      </ul>
+      <div class="todo" data-owner="Parth"><p>Add links to any other public sites that hold our files.</p></div>
     </section>
   </main>
 
   <footer class="footer">
-    <p>Robo Air Hockey · UC Berkeley Intro to Robotics · <a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Source on GitHub</a></p>
+    <p>Robot Air Hockey · UC Berkeley Intro to Robotics · <a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Source on GitHub</a></p>
   </footer>
 
   <script src="sim.js"></script>
