@@ -25,64 +25,143 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Robot Air Hockey · UR7e</title>
   <meta name="description" content="A UC Berkeley Intro to Robotics project: a UR7e robot arm that tracks, predicts, and returns air hockey shots.">
+  <link rel="icon" href="media/arm.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script defer src="report.js"></script>
   <!-- Renders equations written as \( inline \) and \[ display \] -->
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
-<body>
+<body id="top">
+  <a class="skip" href="#introduction">Skip to report</a>
   <header class="nav">
-    <a class="brand" href="#top">Robot Air Hockey</a>
-    <nav aria-label="Report sections">
-      <a href="#introduction">Introduction</a>
-      <a href="#design">Design</a>
-      <a href="#implementation">Implementation</a>
-      <a href="#results">Results</a>
-      <a href="#conclusion">Conclusion</a>
-      <a href="#team">Team</a>
-      <a href="#materials">Materials</a>
-    </nav>
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top"><img src="media/arm.svg" alt="" width="36" height="36">Robot Air Hockey</a>
+      <nav id="sections" aria-label="Report sections">
+        <a href="#introduction">Introduction</a>
+        <a href="#design">Design</a>
+        <a href="#implementation">Implementation</a>
+        <a href="#results">Results</a>
+        <a href="#conclusion">Conclusion</a>
+        <a href="#team">Team</a>
+        <a href="#materials">Materials</a>
+      </nav>
+      <a class="github" href="https://github.com/hamzalawai/Robo-air-hockey-UR7e" aria-label="View on GitHub">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M12 .75a11.53 11.53 0 0 0-3.64 22.47c.58.1.79-.25.79-.56v-2.13c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.71 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.44-2.7 5.41-5.28 5.7.42.36.79 1.06.79 2.14v3.16c0 .31.21.67.8.56A11.53 11.53 0 0 0 12 .75Z"/></svg>
+        <span>GitHub</span>
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+      </a>
+      <button id="menu" aria-controls="sections" aria-label="Toggle report sections" aria-expanded="false" hidden>
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
   </header>
 
-  <main id="top">
-    <section class="hero">
-      <p class="eyebrow">UC Berkeley · Intro to Robotics · Final project</p>
-      <h1>A UR7e robot arm that plays air hockey</h1>
-      <p class="lede">An overhead camera tracks the puck. Our software predicts where direct and bank shots will go, moves the striker to block, and looks for a timed return toward the opposite goal.</p>
-      <div class="cta-row">
-        <a class="button primary" href="#simulator">Play the simulator</a>
-        <a class="button" href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">View on GitHub</a>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">UC Berkeley <span>/</span> Intro to Robotics <span>/</span> Final project</p>
+          <h1 id="title">Robot Air Hockey<br>with a <em>UR7e</em></h1>
+          <p class="lede">An overhead camera tracks the puck. Our software predicts where direct and bank shots will go, moves the striker to block, and looks for a timed return toward the opposite goal.</p>
+          <div class="cta-row">
+            <a class="button primary" href="#demo" id="watch">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.8a1 1 0 0 1 1.5-.9l12 7.2a1 1 0 0 1 0 1.8l-12 7.2a1 1 0 0 1-1.5-.9Z" fill="currentColor"/></svg>
+              Watch demo
+            </a>
+            <a class="button" href="#simulator">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.5h6.8c3.4 0 4.6 1.7 5.4 5l1.1 5.1c.7 3.3-2.3 4.9-4.5 2.5L15 15.5H9l-2.4 2.6c-2.2 2.4-5.2.8-4.5-2.5l1.1-5.1c.8-3.3 2-5 5.4-5ZM5.7 10.7h4m-2-2v4m7.1-1.1h.1m2.6-2.3h.1"/></svg>
+              Play the simulator
+            </a>
+          </div>
+        </div>
+
+        <div class="assembly">
+          <img src="media/ur7e.webp" width="1800" height="1440" fetchpriority="high" alt="Illustration of the UR7e with its wrist camera above the striker. A dashed line traces the green puck’s predicted bank shot.">
+          <svg viewBox="0 0 1000 800" aria-hidden="true">
+            <g class="registration"><path d="M208 128h20m-10-10v20M897 605h20m-10-10v20M108 407h16m-8-8v16M926 232h16m-8-8v16"/></g>
+            <path class="trajectory" d="M298 522 364 449 511 468"/>
+            <path class="direction" d="m507 459 16 11-19 5Z"/>
+            <circle class="contact" cx="364" cy="449" r="6"/>
+            <g class="callout">
+              <path d="M416 112h138l102 85"/>
+              <circle cx="656" cy="197" r="6"/>
+              <text x="416" y="97">UR7e arm</text>
+            </g>
+            <g class="callout">
+              <path d="M214 326h200l141 78"/>
+              <circle cx="555" cy="404" r="6"/>
+              <text x="214" y="311">Wrist camera</text>
+            </g>
+            <g class="callout">
+              <path d="m554 472 154 120h120"/>
+              <circle cx="554" cy="472" r="6"/>
+              <text x="729" y="577">Striker</text>
+            </g>
+          </svg>
+        </div>
       </div>
-      <svg class="hero-rink" viewBox="0 0 800 400" aria-hidden="true">
-        <rect x="20" y="20" width="760" height="360" rx="70" class="rink"/>
-        <line x1="400" y1="20" x2="400" y2="380" class="midline"/>
-        <line x1="20" y1="134" x2="20" y2="266" class="goal"/>
-        <line x1="780" y1="134" x2="780" y2="266" class="goal"/>
-        <line x1="130" y1="20" x2="130" y2="380" class="defense"/>
-        <path d="M640 110 L360 364 L154 190" class="path"/>
-        <circle cx="640" cy="110" r="16" class="puck"/>
-        <circle cx="130" cy="176" r="24" class="paddle"/>
-      </svg>
     </section>
 
-    <!-- ==================== 1. INTRODUCTION (Kirill) ==================== -->
-    <section id="introduction" class="section">
-      <h2>1. Introduction</h2>
+    <dl class="specs wrap" aria-label="System at a glance">
+      <div>
+        <dt>
+          <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 12 7v14l-12 7-12-7V9ZM4 9l12 7 12-7m-12 7v14M10 5.5l12 7"/></svg>
+          Robot arm
+        </dt>
+        <dd>6 DOF</dd>
+      </div>
+      <div>
+        <dt>
+          <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11V7a3 3 0 0 1 3-3h5m10 0h5a3 3 0 0 1 3 3v4M3 21v4a3 3 0 0 0 3 3h5m10 0h5a3 3 0 0 0 3-3v-4"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2"/></svg>
+          Overhead tracking
+        </dt>
+        <dd>30 fps</dd>
+      </div>
+      <div>
+        <dt>
+          <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 13 7-13 7-13-7Zm-13 13 13 7 13-7M3 22l13 7 13-7"/></svg>
+          Humble &amp; MoveIt
+        </dt>
+        <dd>ROS 2</dd>
+      </div>
+      <div>
+        <dt>
+          <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26 14 8l12 11M3 5h26M11 26h17"/><circle cx="14" cy="8" r="3" fill="white"/><circle cx="26" cy="19" r="3" fill="white"/><circle cx="4" cy="26" r="2" fill="white"/></svg>
+          Simulated shots
+        </dt>
+        <dd>2,000</dd>
+      </div>
+    </dl>
 
-      <h3>1.1 Project goal</h3>
+    <!-- ==================== 1. INTRODUCTION (Kirill) ==================== -->
+    <section id="introduction" class="section wrap">
+      <header class="chapter">
+        <p class="section-index">Section 01</p>
+        <h2>Introduction</h2>
+      </header>
+      <div class="chapter-body">
+
+      <h3 id="goal"><span class="number">1.1</span> Project goal</h3>
       <div class="todo" data-owner="Kirill"><p>Describe the end goal of the project.</p></div>
 
-      <h3>1.2 Why it is interesting</h3>
+      <h3 id="motivation"><span class="number">1.2</span> Why it is interesting</h3>
       <div class="todo" data-owner="Kirill"><p>Why is this an interesting project? What interesting problems did we need to solve to make it work?</p></div>
 
-      <h3>1.3 Real-world applications</h3>
+      <h3 id="applications"><span class="number">1.3</span> Real-world applications</h3>
       <div class="todo" data-owner="Kirill"><p>In what real-world robotics applications could this work be useful?</p></div>
+      </div>
     </section>
 
     <!-- ==================== 2. DESIGN (Hamza & Parth) ==================== -->
-    <section id="design" class="section">
-      <h2>2. Design</h2>
+    <section id="design" class="section wrap">
+      <header class="chapter">
+        <p class="section-index">Section 02</p>
+        <h2>Design</h2>
+      </header>
+      <div class="chapter-body">
 
-      <h3>2.1 Design criteria and desired functionality</h3>
+      <h3 id="criteria"><span class="number">2.1</span> Design criteria and desired functionality</h3>
       <p>The arm should set up its striker position, then block and return shots from a human player.</p>
       <div class="table-wrap">
         <table>
@@ -96,33 +175,38 @@
         </table>
       </div>
 
-      <h3>2.2 Our design</h3>
+      <h3 id="our-design"><span class="number">2.2</span> Our design</h3>
       <p>Our system has a UR7e arm from the lab, two cameras, the purchased air hockey table, and its accessories. Our software is split into four parts: pickup, vision, prediction, and arm control.</p>
       <p><strong>Setup:</strong> At the start of the session, we place the ArUco tags on the air hockey table, the striker where the camera can see it, and set up the second camera above the table. Then, the arm is moved to a position where the wrist camera can see both the ArUco tags and get the position of the table in spatial coordinates. After the position of the table and ArUco tags is seen by the second camera, the transformation of the second camera can be found in spatial coordinates as well. Then the pick and place is done to place the striker on the table at an acceptable z height for gameplay.</p>
       <p><strong>Tracking and prediction:</strong> During gameplay, the overhead camera tracks the position of the puck at 30 fps, and a Kalman filter is used to estimate velocity. A physics model is then used to predict the puck's path and decide when and where it will reach the robot's side.</p>
       <p><strong>Movement:</strong> The planner compares the puck's incoming time and position with how long the arm takes to get there. In defense mode, the striker is positioned close to the goal to make the required movements to block the goal smaller. In offense mode, the striker is positioned further up, but still defends to a degree. Once the puck is in the robot's gameplay area and meets the criteria to hit the puck back, MoveIt plans the path that matches the requirements it needs to block and hit the puck back both safely and accurately.</p>
 
-      <h3>2.3 Design choices and trade-offs</h3>
+      <h3 id="trade-offs"><span class="number">2.3</span> Design choices and trade-offs</h3>
       <p><strong>Vision hardware.</strong> We first planned to run vision + tracking on a Jetson Orin Nano with a CSI camera, which offered 60 fps and lower latency on-device processing. But in practice custom mounting, fragile ribbon cables, and most of all networking problems took up much of our development time, and the setup never became reliable. With a few days left, we switched to a plug-and-play USB camera, which gave us a lower frame rate but worked the same day. Switching was the right call. Starting with the simple option would have been the better decision from the beginning.</p>
       <p><strong>Puck detection.</strong> Everything downstream depends on knowing where the puck is, so we treated detection as a part that should not fail. We painted the puck bright green and combined color-based and shape-based detection, accepting extra effort and computation for reliability.</p>
       <p><strong>Workspace limits.</strong> We restricted the robot to about 55% of its half of the table, leaving margin for calibration error and stopping distance. This keeps the arm well away from the rails, at the cost of reach and shot power. We chose equipment safety over playability.</p>
       <p><strong>Trajectory prediction.</strong> Our measurements showed that friction and wall bounces varied too much to model precisely in the time we had. We used a simple model that accounts for that uncertainty. This gave up some accuracy, but the model was quick to build and accurate enough for the robot to respond most of the time.</p>
       <p><strong>Control strategy.</strong> We considered a reinforcement learning policy but chose hand-written logical rules. An RL policy would need an accurate simulation to train in, and its behavior would be hard to interpret. With explicit rules, we could always see why the robot made a given move, so it was easier to debug and adjust. The rules also let us build up in stages. We started with a simple defense mode that blocks shots, which gave us a reliable, working robot for demos early on. With that in place, we added an offense mode that plays more like a real opponent, then combined the two. We think a learned policy would likely be better (and something worth trying in the future), but here every step was one we could understand, test quickly, and improve.</p>
 
-      <h3>2.4 Robustness, durability, and efficiency</h3>
+      <h3 id="robustness"><span class="number">2.4</span> Robustness, durability, and efficiency</h3>
       <p><strong>Robustness.</strong> We put reliability first in the components the system depends on. Detection is redundant and the prediction model has uncertainty. The camera was our biggest lesson. Get a simple version of every subsystem working first, then improve the parts that matter.</p>
       <p><strong>Durability.</strong> The workspace limits prevent collisions with the table, protecting the robot, the striker mount, and the board. A deployed system would need tighter calibration and motion control to use the full table safely.</p>
       <p><strong>Efficiency.</strong> Our prediction and control logic is cheap enough to run on every frame with little latency, and it was fast to iterate on. The cost is a lower performance ceiling. Better friction and bounce models, and eventually a learned policy, would likely improve performance.</p>
       <p>Overall, we learned to scope the design to fit our timeline, and to deliver a safe, reliable system first, and to treat higher performance as a later step.</p>
+      </div>
     </section>
 
     <!-- ==================== 3. IMPLEMENTATION (everyone) ==================== -->
-    <section id="implementation" class="section">
-      <h2>3. Implementation</h2>
+    <section id="implementation" class="section wrap">
+      <header class="chapter">
+        <p class="section-index">Section 03</p>
+        <h2>Implementation</h2>
+      </header>
+      <div class="chapter-body">
 
       <!-- ---------- 3.1 Pick & Place (Parth) ---------- -->
       <article id="pick-place" class="part">
-        <h3>3.1 Pick and place</h3>
+        <h3><span class="number">3.1</span> Pick and place</h3>
         <h4>Hardware</h4>
         <p>The arm picks up the striker and places it in front of the robot's goal at the start of each session. The striker is a round disk with a diameter of around 5.5 cm, and a handle sticks out to hold it. To allow the gripper to hold the striker effectively, we used a cube with a hole cut into the middle. The cube was made of the foam in the box that the air hockey table came in to reduce cost and because it fit the criteria of the material we needed for this. A cube of side length ~4 cm was cut out of a large block, and a hole of diameter 2cm was cut into the center of the cube. Since the diameter of the hole was less than the diameter of the striker holder and the foam was flexible, it allowed us to squeeze the striker into the cube with a solid grip. The top of the cube was then covered with blue tape to allow differentiation from the white surface of the table.</p>
         <figure class="todo" data-owner="Parth"><p>Photo or diagram: gripper, striker, and wrist camera</p></figure>
@@ -144,7 +228,7 @@
           <li>Keep holding the striker, and save the wrist height and orientation for play.</li>
         </ol>
         <figure>
-          <div class="video"><video src="media/pick_place.mp4" poster="media/pick_place_poster.jpg" controls muted playsinline preload="metadata" aria-label="The arm scans the table with its wrist camera, picks up the striker, and places it on the red semicircle."></video></div>
+          <div class="video"><video src="media/pick_place.mp4" poster="media/pick_place_poster.jpg" controls muted playsinline preload="none" aria-label="The arm scans the table with its wrist camera, picks up the striker, and places it on the red semicircle."></video></div>
           <figcaption>Pick and place, with the waiting parts sped up. The pause shows what the wrist camera looks for.</figcaption>
         </figure>
         <p>The air hockey table being used had blue and red markings on it, so detecting blue or red would not work by itself. Our detector uses the shape and height of each object in the camera’s 3D point cloud.</p>
@@ -156,12 +240,12 @@
 
       <!-- ---------- 3.2 Vision & Detection (Ash) ---------- -->
       <article id="vision" class="part">
-        <h3>3.2 Vision and detection</h3>
+        <h3><span class="number">3.2</span> Vision and detection</h3>
         <h4>Hardware</h4>
         <p>We mounted the webcam on a tripod with a bird's eye view of the air hockey table. We used 3D printed mounts 
           for the ArUco tags and placed them on opposite corners of the table to allow both cameras to locate the table dimensions
           in their coordinate systems. </p>
-        <figure><img src="media/overhead_camera.png" alt="Overhead camera view of table with safety box and puck tracking."><figcaption>Overhead camera view of table with safety box and puck tracking</figcaption></figure>
+        <figure><img src="media/overhead_camera.png" width="1428" height="958" loading="lazy" alt="Overhead camera view of table with safety box and puck tracking."><figcaption>Overhead camera view of table with safety box and puck tracking</figcaption></figure>
         <h4>Parts</h4>
         <ul>
           <li>Overhead USB webcam, 1920 × 1080 at 30 fps</li>
@@ -195,7 +279,7 @@
 
       <!-- ---------- 3.3 Planning & Estimation (Hamza) ---------- -->
       <article id="planning" class="part">
-        <h3>3.3 Planning and estimation</h3>
+        <h3><span class="number">3.3</span> Planning and estimation</h3>
 
         <h4>State estimation</h4>
         <p>Vision gives us the puck's position each frame, but not its velocity. To estimate the full state</p>
@@ -220,7 +304,7 @@
         <div class="math">\[ v_x^{+} = v_x^{-}, \qquad v_y^{+} = -e\,v_y^{-} \]</div>
         <p>We use \(e = 0.80\). We tried to measure \(e\) by replaying recorded bank shots, but it varied from about 0.60 to 1.00 between shots, so we chose the middle of that range. The model keeps the ±0.20 spread as an uncertainty: for bank shots, the predictor widens its predicted crossing position by how far that range would move it.</p>
         <figure>
-          <img src="media/rail_bounce.gif" width="960" height="690" alt="Animation of the puck bouncing off a side rail: the velocity along the rail is kept and the velocity into the rail reverses and shrinks">
+          <img src="media/rail_bounce.gif" loading="lazy" width="960" height="690" alt="Animation of the puck bouncing off a side rail: the velocity along the rail is kept and the velocity into the rail reverses and shrinks">
           <figcaption>Rail bounce illustration.</figcaption>
         </figure>
         <p>Collecting more bounce data, at a range of puck speeds, would let us build a more accurate wall model. We describe this in Future improvements.</p>
@@ -247,7 +331,7 @@
 
       <!-- ---------- 3.4 Defense & Offense (Kirill) ---------- -->
       <article id="defense-offense" class="part">
-        <h3>3.4 Defense and offense</h3>
+        <h3><span class="number">3.4</span> Defense and offense</h3>
         <h4>Hardware</h4>
         <div class="todo" data-owner="Kirill"><p>Describe the hardware used during play.</p></div>
         <figure class="todo" data-owner="Kirill"><p>Photo or diagram: a block and a strike</p></figure>
@@ -260,7 +344,7 @@
 
       <!-- ---------- 3.5 Complete system (everyone) ---------- -->
       <article id="system" class="part">
-        <h3>3.5 How the complete system works</h3>
+        <h3><span class="number">3.5</span> How the complete system works</h3>
         <ol class="flow" aria-label="Data flow during play">
           <li><strong>Overhead camera</strong><span>Captures the table</span></li>
           <li><strong>Puck tracker</strong><span>Detects and filters the puck</span><code>/vision/<wbr>puck_state</code></li>
@@ -295,39 +379,51 @@
           </table>
         </div>
       </article>
+      </div>
     </section>
 
     <!-- ==================== 4. RESULTS (Ash) ==================== -->
-    <section id="results" class="section">
-      <h2>4. Results</h2>
+    <section id="results" class="section wrap">
+      <header class="chapter">
+        <p class="section-index">Section 04</p>
+        <h2>Results</h2>
+      </header>
+      <div class="chapter-body">
 
-      <h3>4.1 How well it worked</h3>
+      <h3 id="performance"><span class="number">4.1</span> How well it worked</h3>
       <p>Based on our simulation results and real-world testing, our puck tracking and physics modeling were fairly effective, blocking almost every direct shot and most slow bank shots. 
         We had significantly higher crossing error for bank shots than for direct shots, as their trajectory is more difficult to predict. When it comes to scoring, our simulation trials returned about 23% of the shots into the opposing goal. 
         This approximately matches what we noticed when testing in the real world. </p>
 
-      <h3>4.2 Video and pictures</h3>
-      <div class="video"><video src="offense_demo.mp4" controls></video></div>
+      <h3 id="demo"><span class="number">4.2</span> Video and pictures</h3>
+      <div class="video"><video id="offense" src="media/offense_demo.mp4" poster="media/offense_poster.jpg" preload="none" controls playsinline aria-label="Robot playing air hockey in offense mode"></video></div>
       <div class="gallery">
         <figure class="todo" data-owner="Ash"><p>Photo of the full setup</p></figure>
         <figure class="todo" data-owner="Ash"><p>Photo of the robot playing</p></figure>
       </div>
 
-      <h3>4.3 Simulation benchmark</h3>
+      <h3 id="benchmark"><span class="number">4.3</span> Simulation benchmark</h3>
       <p>These numbers come from 2,000 randomized simulated shots. They measure our software under the simulator's assumptions, not performance on the physical table.</p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Measure</th><th scope="col">Result</th></tr></thead>
-          <tbody>
-            <tr><td>Direct shots: 95th-percentile crossing error, 150 ms ahead</td><td class="num">7.8 mm</td></tr>
-            <tr><td>Bank shots: 95th-percentile crossing error, 150 ms ahead</td><td class="num">70.0 mm</td></tr>
-            <tr><td>Goals scored with strikes enabled</td><td class="num">464</td></tr>
-            <tr><td>Goals scored with blocking only</td><td class="num">329</td></tr>
-          </tbody>
-        </table>
+      <div class="benchmarks">
+        <figure style="--max: 80">
+          <figcaption>95th-percentile crossing error <span>150 ms ahead</span></figcaption>
+          <dl>
+            <div><dt>Direct shots</dt><dd>7.8 mm</dd></div>
+            <div><dt>Bank shots</dt><dd>70.0 mm</dd></div>
+          </dl>
+          <div class="axis" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span><span>80 mm</span></div>
+        </figure>
+        <figure style="--max: 500">
+          <figcaption>Goals scored <span>2,000 simulated shots</span></figcaption>
+          <dl>
+            <div><dt>With strikes enabled</dt><dd>464</dd></div>
+            <div><dt>With blocking only</dt><dd>329</dd></div>
+          </dl>
+          <div class="axis" aria-hidden="true"><span>0</span><span>125</span><span>250</span><span>375</span><span>500</span></div>
+        </figure>
       </div>
 
-      <h3 id="simulator">4.4 Try the simulator</h3>
+      <h3 id="simulator"><span class="number">4.4</span> Try the simulator</h3>
       <p>This runs our puck model, Kalman filter, and intercept planner in your browser, using the Python code from our repository. Each shot has random speed, angle, friction, bounce, sensor noise, and delay.</p>
       
       <div class="sim-card">
@@ -335,35 +431,51 @@
           <button id="direct" disabled>Direct shot</button>
           <button id="bank" disabled>Bank shot</button>
           <button id="pause" aria-pressed="false" disabled>Pause</button>
-          <label><input id="auto" type="checkbox" checked> Autopilot</label>
-          <label><input id="strike" type="checkbox" checked> Strikes</label>
+          <label><input id="auto" type="checkbox" checked disabled> Autopilot</label>
+          <label><input id="strike" type="checkbox" checked disabled> Strikes</label>
         </div>
         <div class="rink-wrap">
-          <canvas id="rink" width="900" height="506" aria-label="Top view of the puck, paddle and predicted path"></canvas>
-          <button id="load" class="button primary load">Load simulator (about 12 MB)</button>
+          <canvas id="rink" tabindex="0" width="1800" height="1012" aria-label="Top view of the puck, paddle and predicted path"></canvas>
+          <button id="load" class="button primary load">Load simulator <small>~12 MB</small></button>
         </div>
-        <output id="status">Not loaded</output>
-        <p class="legend"><span class="dot puck"></span> puck <span class="dot est"></span> estimate <span class="dash"></span> predicted path <span class="dot paddle"></span> robot paddle. Turn off autopilot to move the paddle with your pointer or arrow keys.</p>
+        <output id="status" aria-live="off">Not loaded</output>
+        <ul class="legend" aria-label="Simulator legend">
+          <li><span class="dot puck"></span>Puck</li>
+          <li><span class="dot est"></span>Estimate</li>
+          <li><span class="dash"></span>Predicted path</li>
+          <li><span class="dot paddle"></span>Robot paddle</li>
+        </ul>
+        <p>Turn off autopilot to move the paddle with your pointer or arrow keys.</p>
+      </div>
       </div>
     </section>
 
     <!-- ==================== 5. CONCLUSION (Ash) ==================== -->
-    <section id="conclusion" class="section">
-      <h2>5. Conclusion</h2>
+    <section id="conclusion" class="section wrap">
+      <header class="chapter">
+        <p class="section-index">Section 05</p>
+        <h2>Conclusion</h2>
+      </header>
+      <div class="chapter-body">
 
-      <h3>5.1 Discussion</h3>
+      <h3 id="discussion"><span class="number">5.1</span> Discussion</h3>
       <div class="todo" data-owner="Ash"><p>Discuss the results. How well did the finished solution meet our design criteria?</p></div>
 
-      <h3>5.2 Difficulties</h3>
+      <h3 id="difficulties"><span class="number">5.2</span> Difficulties</h3>
       <div class="todo" data-owner="Ash"><p>Did we run into any particular difficulties?</p></div>
 
-      <h3>5.3 Flaws and future improvements</h3>
+      <h3 id="improvements"><span class="number">5.3</span> Flaws and future improvements</h3>
       <div class="todo" data-owner="Ash"><p>Does the solution have any flaws or hacks? What would we improve with more time?</p></div>
+      </div>
     </section>
 
     <!-- ==================== 6. TEAM (everyone writes their own) ==================== -->
-    <section id="team" class="section">
-      <h2>6. Team</h2>
+    <section id="team" class="section wrap">
+      <header class="chapter">
+        <p class="section-index">Section 06</p>
+        <h2>Team</h2>
+      </header>
+      <div class="chapter-body">
       <div class="team">
         <div class="member">
           <h3>Kirill</h3>
@@ -390,13 +502,18 @@
           <div class="todo" data-owner="Ash"><p>Major contributions</p></div>
         </div>
       </div>
+      </div>
     </section>
 
     <!-- ==================== 7. ADDITIONAL MATERIALS ==================== -->
-    <section id="materials" class="section">
-      <h2>7. Additional materials</h2>
+    <section id="materials" class="section wrap">
+      <header class="chapter">
+        <p class="section-index">Section 07</p>
+        <h2>Additional materials</h2>
+      </header>
+      <div class="chapter-body">
 
-      <h3>7.1 Code, URDFs, and launch files</h3>
+      <h3 id="code"><span class="number">7.1</span> Code, URDFs, and launch files</h3>
       <ul>
         <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e/tree/main/src/vision">Vision package</a></li>
         <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e/tree/main/src/prediction">Prediction package</a></li>
@@ -406,24 +523,38 @@
       </ul>
       <div class="todo" data-owner="Hamza"><p>Add any URDFs, or say which existing robot description we used.</p></div>
 
-      <h3>7.2 CAD models</h3>
+      <h3 id="cad"><span class="number">7.2</span> CAD models</h3>
       <div class="todo" data-owner="Ash"><p>Add CAD models for any hardware we designed.</p></div>
 
-      <h3>7.3 Additional videos, images, and data</h3>
+      <h3 id="data"><span class="number">7.3</span> Additional videos, images, and data</h3>
       <div class="todo" data-owner="Ash"><p>Add any other videos, images, or data from the finished solution.</p></div>
 
-      <h3>7.4 Links</h3>
+      <h3 id="links"><span class="number">7.4</span> Links</h3>
       <ul>
         <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Project repository on GitHub</a></li>
       </ul>
       <div class="todo" data-owner="Parth"><p>Add links to any other public sites that hold our files.</p></div>
+      </div>
     </section>
   </main>
 
   <footer class="footer">
-    <p>Robot Air Hockey · UC Berkeley Intro to Robotics · <a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Source on GitHub</a></p>
+    <div class="wrap">
+      <p>Robot Air Hockey <span>·</span> UC Berkeley Intro to Robotics</p>
+      <a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Source on GitHub ↗</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
   </footer>
 
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <header>
+      <h2 id="viewer-title">Robot Air Hockey</h2>
+      <button class="close" aria-label="Close viewer" autofocus>
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></svg>
+      </button>
+    </header>
+    <div class="viewer-body"></div>
+  </dialog>
   <script src="sim.js"></script>
 </body>
 </html>
