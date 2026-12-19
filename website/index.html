@@ -165,8 +165,28 @@
           <li>Printed ArUco markers</li>
         </ul>
         <h4>Software</h4>
-        <p>The <code>vision</code> package finds the puck by color. Camera calibration and the ArUco markers convert its position from image pixels to table coordinates.</p>
-        <div class="todo" data-owner="Ash"><p>Describe the calibration and detection software in detail, and add a flow chart or sample detection images.</p></div>
+        <p>The <code>vision</code> package finds the puck by color. In order to estimate the table dimensions in both the overhead and wrist camera frames, we used ArUco tags on opposite corners on the table. We hard-coded the manually measured table dimensions, and then used the AR tags to let the cameras locate these dimensions in their own coordinate systems. 
+          Our tracker continually re-calibrates the pose estimation to account for a bumped table or overhead camera.</p>
+
+        <ol class="flow" aria-label="Puck tracking pipeline">
+          <li><strong>Capture</strong><span>Webcam frame, 1920×1080 at 30 fps</span></li>
+          <li><strong>Detect</strong><span>HSV mask and contours give the puck's pixel center</span></li>
+          <li><strong>Project</strong><span>The tag pose maps pixels to table x, y in meters</span><code>table → <wbr>overhead_camera</code></li>
+          <li><strong>Filter</strong><span>Kalman filter estimates position and velocity</span></li>
+          <li><strong>Publish</strong><span>Sends the puck state to prediction</span><code>/vision/<wbr>puck_state</code></li>
+        </ol>
+        <p class="caption">The per-frame loop in <code>puck_tracker_node</code>. In the background, <code>AutoCalibrator</code> re-solves the tag pose every second and updates the projection step.</p>
+
+        <ol>
+          <li><strong>Capture:</strong> The overhead webcam streams 1920×1080 video at 30 frames per second, giving us new puck measurements about every 33ms. The high camera resolution allows us to locate the puck within a few millimeters.</li>
+          <li><strong>Calibration:</strong> We captured the camera intrinsics once with a checkerboard. For the table, <code>marker_layout.yaml</code> gives the measured positions of the two AR tags. The overhead camera uses all eight tag corners and <code>cv2.solvePnP</code> to estimate its pose relative to the table and produce <code>table → overhead_camera</code>.</li>
+          <li><strong>Self-correcting pose:</strong> To account for table or camera movement, <code>AutoCalibrator</code> re-solves the pose every second from the median corners of the last five sightings.</li>
+          <li><strong>Puck detection:</strong> We use HSV thresholding to find the green puck. A 3×3 elliptical opening removes specks, <code>findContours</code> extracts blobs and finds the puck center.</li>
+          <li><strong>State Estimation:</strong> A timestamped Kalman filter tracks position and velocity with a constant-velocity model, and inverts the state when the puck hits the side rails, using a coefficient of restitution of 0.8.</li>
+          <li><strong>Wrist camera registration:</strong> <code>table_to_base_aruco</code> runs once at startup with the RealSense camera in a home position that allows it to see both tags. It averages 15 frames and uses wrist TF to produce <code>base_link → table</code>. With the overhead camera’s <code>table → overhead_camera</code>, this gives us <code>base_link → table → overhead_camera</code>.</li>
+        </ol>
+
+        <p>Having a single table coordinate system gives vision, prediction, and motion a consistent location definition. Checking the whole path also catches cases where a potential destination would require an unsafe approach to reach.</p>
       </article>
 
       <!-- ---------- 3.3 Planning & Estimation (Hamza) ---------- -->
