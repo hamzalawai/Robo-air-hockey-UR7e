@@ -1,4 +1,4 @@
-UR7e arm illustration and animated mesh (ur7e.webp and rig.bin). The visual geometry comes from the Universal Robots UR7e ROS description (UR5e meshes) at https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/tree/d2d53bb3dd80ff343852c01464474fd2aee18453. The table, end effector, and rally are illustrative.
+UR7e arm illustration. The visual geometry comes from the Universal Robots UR7e ROS description (UR5e meshes) at https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/tree/d2d53bb3dd80ff343852c01464474fd2aee18453. The table, end effector, and pose are illustrative.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are met:

@@ -29,7 +29,6 @@
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script defer src="report.js"></script>
-  <script type="module" src="rally.js"></script>
   <!-- Renders equations written as \( inline \) and \[ display \] -->
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
@@ -79,19 +78,6 @@
         </div>
 
         <div class="assembly">
-          <canvas class="rally" width="1000" height="800" role="img" aria-label="Illustrative 3D rally. The UR7e intercepts the green puck and returns direct and bank shots."></canvas>
-          <div class="rally-controls">
-            <button class="view-toggle">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="4"/><circle cx="12" cy="12" r="3"/><path d="M12 5v4m0 6v4"/></svg>
-              <span>Top view</span>
-            </button>
-            <button class="motion-toggle" aria-label="Pause rally">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/>
-                <path class="play" d="M6 3 21 12 6 21Z"/>
-              </svg>
-            </button>
-          </div>
           <img src="media/ur7e.webp" width="1800" height="1440" fetchpriority="high" alt="Illustration of the UR7e with its wrist camera above the striker. A dashed line traces the green puck’s predicted bank shot.">
           <svg viewBox="0 0 1000 800" aria-hidden="true">
             <g class="registration"><path d="M208 128h20m-10-10v20M897 605h20m-10-10v20M108 407h16m-8-8v16M926 232h16m-8-8v16"/></g>

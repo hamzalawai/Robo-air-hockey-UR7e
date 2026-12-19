@@ -210,31 +210,6 @@ h1 em { color: var(--accent); font-style: normal; }
 .assembly .contact { fill: white; stroke: var(--accent); stroke-width: 3; }
 .assembly .direction { fill: var(--accent); }
 
-.assembly .rally { display: block; width: 100%; height: 100%; position: absolute; inset: 0; visibility: hidden; }
-.assembly.ready .rally { visibility: visible; }
-.assembly.ready > img, .ready .registration, .ready .trajectory, .ready .contact, .ready .direction { visibility: hidden; }
-.rally-controls { z-index: 1; position: absolute; bottom: 8.8%; right: 8%; display: none; align-items: center; gap: .5rem; pointer-events: auto; }
-.ready .rally-controls { display: flex; }
-.rally-controls button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink);
-  font: 550 .8rem/1 Inter, sans-serif;
-  height: 38px;
-  gap: .5rem;
-  border: 1px solid #cbd7e9;
-  box-shadow: 0 2px 3px #162f5d09;
-  background: #ffffffed;
-  border-radius: 99px;
-}
-.rally-controls button:hover { color: var(--accent); border-color: #9db4df; }
-.view-toggle { padding-inline: .98rem; }
-.motion-toggle { width: 38px; }
-.motion-toggle .icon { width: 1.02rem; height: 1.02rem; fill: currentColor; stroke: none; }
-.motion-toggle .play, .motion-toggle.paused .pause { display: none; }
-.motion-toggle.paused .play { display: block; }
-
 /* The narrow scoreboard sits along the lower rail of the rink. */
 .scoreboard {
   position: relative;
@@ -624,7 +599,6 @@ tbody th { width: 26%; min-width: 6rem; }
   h1 { font-size: 5.75vw; }
   .lede { line-height: 1.55; max-width: 89%; }
   .assembly { right: -4%; width: 58%; }
-  .rally-controls { bottom: 5%; }
 
   .button { min-height: 44px; }
 }
@@ -639,11 +613,6 @@ tbody th { width: 26%; min-width: 6rem; }
   .hero { background: linear-gradient(#fbfcff 24%, #f1f6ff); }
   .hero::before { background-size: 12px 12px; mask-image: linear-gradient(#0001 30%, #000b 77%); }
   .hero::after { background-size: auto 55%; background-position: center bottom; mask-image: linear-gradient(transparent 48%, #000a 74%); }
-  .rally-controls { bottom: 3%; right: 5%; gap: .34rem; }
-  .rally-controls button { height: 34px; font-size: .74rem; }
-  .view-toggle { padding-inline: .7rem; }
-  .view-toggle .icon { width: 1rem; height: 1rem; }
-  .motion-toggle { width: 34px; }
   .hero-inner { display: block; max-width: 540px; }
   .hero-copy { padding: 2.65rem 0 0; width: auto; }
   .eyebrow { font-size: clamp(.55rem, 2.46vw, .7rem); gap: .68em; letter-spacing: .06em; }
@@ -653,7 +622,6 @@ tbody th { width: 26%; min-width: 6rem; }
   .assembly { width: 110%; margin: -.15rem -5% 0; position: relative; inset: auto; }
   .assembly text { font-size: 25px; }
   .assembly .callout path { stroke-width: 2; }
-  .assembly.ready .callout:last-child { display: none; }
   .scoreboard::after { opacity: .55; height: 2.5rem; }
   .specs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4rem clamp(1.3rem, 8vw, 3rem); padding: 1.55rem 0; }
   .specs > div { justify-self: start; padding-left: 2.45rem; }
@@ -691,8 +659,6 @@ tbody th { width: 26%; min-width: 6rem; }
 }
 @media (max-width: 374px) {
   .eyebrow::before, .cta-row .icon { display: none; }
-  .rally-controls button { height: 33px; }
-  .view-toggle { padding-inline: .52rem; }
   .specs > div { padding-left: 1.98rem; }
   .specs .icon { width: 1.35rem; height: 1.35rem; }
   .specs dt { font-size: .68rem; }
@@ -709,11 +675,10 @@ tbody th { width: 26%; min-width: 6rem; }
 }
 @media print {
   :root { --page: 100%; --gap: 1.5rem; font-size: 10pt; }
-  .assembly.ready > img { visibility: visible; }
   .assembly > svg, .scoreboard::before, .scoreboard::after { display: none; }
   .scoreboard { background: white; }
   .specs dd, .specs dt { color: var(--ink); }
-  .assembly .rally, .ready .rally-controls, .nav, .cta-row, .chapter nav, .controls, .load, .enlarge::after, .footer a:last-child { display: none; }
+  .nav, .cta-row, .chapter nav, .controls, .load, .enlarge::after, .footer a:last-child { display: none; }
   .hero-inner { display: flex; max-width: none; min-height: 0; }
   .hero-copy { width: 58%; padding: 2rem 0; }
   .assembly { width: 50%; position: absolute; right: -3%; margin: 0; }
