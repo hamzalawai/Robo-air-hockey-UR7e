@@ -307,11 +307,14 @@
         This approximately matches what we noticed when testing in the real world. </p>
 
       <h3>4.2 Video and pictures</h3>
-      <div class="video"><video src="offense_demo.mp4" controls></video></div>
-      <div class="gallery">
-        <figure class="todo" data-owner="Ash"><p>Photo of the full setup</p></figure>
-        <figure class="todo" data-owner="Ash"><p>Photo of the robot playing</p></figure>
-      </div>
+      <figure>
+        <div class="video"><video src="media/offense_demo.mp4" controls></video></div>
+        <figcaption>Offense demo: the arm tracks the puck and strikes it toward the opposing goal.</figcaption>
+      </figure>
+      <figure>
+        <div class="video"><video src="media/defense_demo.mp4" controls></video></div>
+        <figcaption>Defense demo: the arm moves to block an incoming shot.</figcaption>
+      </figure>
 
       <h3>4.3 Simulation benchmark</h3>
       <p>These numbers come from 2,000 randomized simulated shots. They measure our software under the simulator's assumptions, not performance on the physical table.</p>
@@ -350,15 +353,39 @@
     <!-- ==================== 5. CONCLUSION (Ash) ==================== -->
     <section id="conclusion" class="section">
       <h2>5. Conclusion</h2>
-
+      
       <h3>5.1 Discussion</h3>
-      <div class="todo" data-owner="Ash"><p>Discuss the results. How well did the finished solution meet our design criteria?</p></div>
-
+      <p>Our project was successful in demonstrating effective vision, puck tracking, physics modeling, and path planning, but ran into some issues when it came to scoring goals and hitting the robot's safety limits. 
+        When playing against the robot in defensive mode, it works pretty well, blocking almost every direct shot and slow bank shots. In offensive mode, it is a little more difficult to play naturally. 
+        It isn't as effective at defending against incoming shots in this mode and scores accurately but slowly, making its shots easy to defend against. </p>
       <h3>5.2 Difficulties</h3>
       <div class="todo" data-owner="Ash"><p>Did we run into any particular difficulties?</p></div>
+      <p>We originally wanted to implement a faster frame-rate camera to reduce latency in vision and tracking. 
+        Instead of the 30 FPS USB webcam we were using, we planned to use a Jetson Nano with a 60FPS IMX219 camera, connected via CSI. 
+        We ran into several issues when trying to implement this. The public WiFi connection was not working, and the Ethernet port on the desktop computers 
+        was already being used by the UR7e arm, so we were not able to get it connected.</p>
+      <p>One significant difficulty we faced was the UR7e entering a protective stop when, at first glance, everything appeared to be operating normally. 
+        Each stop forced us to halt, reset, and recalibrate the system, which slowed testing significantly. One stop happened halfway through our demo.
+        We had several hypotheses: the impact force when striking the puck, exceeding velocity or acceleration limits, or (as a TA suggested) excessive downward force along the z-axis. 
+        To find the root cause, we began logging all joint motion and analyzed several days of recordings. 
+        The stops consistently followed the same pattern: <strong>a sharp deceleration right after a long stride and hit.</strong></p>
+        <figure><img src="media/dec11_end_effector_and_joint_dynamics.png" alt="Velocity and acceleration of base link (top) and all six joints (bottom)"><figcaption>Velocity and acceleration of base link (top) and all six joints (bottom).</figcaption></figure>
+        <figure><img src="media/dec11_end_effector_tool_frame.png" alt="Velocity and acceleration of the end effector"><figcaption>Velocity and acceleration of the end effector.</figcaption></figure>
+      <p>To address this, we tuned a PD controller to smooth acceleration. 
+        During our most recent day of testing, the robot never triggered a protective stop. 
+        Figure Y shows a representative recording from that day.</p>
+        <figure><img src="media/dec17_end_effector_full_run.png" alt="A 12 minute recording of joint recordings and forces. No protective stop triggered."><figcaption>A 12 minute recording of joint recordings and forces. No protective stop triggered.</figcaption></figure>
 
       <h3>5.3 Flaws and future improvements</h3>
-      <div class="todo" data-owner="Ash"><p>Does the solution have any flaws or hacks? What would we improve with more time?</p></div>
+      <p>It was very hard to get the robotic arm to hit the puck with enough force to actually make it play competitively. 
+        Even during the slow shots we were having it make, it would run into protective stops from the sudden velocity changes. 
+        While we were able to fix this issue using a PD controller, we were only able to fix this issue for the slow speeds we had the arm run at. 
+        Undefended, the robot can plan a path and score goals fairly effectively, but a player would easily be able to defend against these shots.</p>
+
+      <p> In order to create a robot that can actually beat a player, we would first need to change the administrative controls on the UR7e robot to allow for higher accelerations without triggering protective stops. 
+        Additionally, we would likely have to tune the controls further and implement full PID to create the most ideal velocity profile. 
+        If we had more time, we wanted to train an RL policy to learn how best to defend against incoming shots and return them into the goal with enough speed to be competitive. 
+        We also want to make a more realistic physics model as well, with the grid-based friction model outlined in section 3.3.</p>
     </section>
 
     <!-- ==================== 6. TEAM (everyone writes their own) ==================== -->
