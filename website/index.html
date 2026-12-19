@@ -143,6 +143,10 @@
           <li>Move over the front point of the crease and lower the striker until it just touches the table.</li>
           <li>Keep holding the striker, and save the wrist height and orientation for play.</li>
         </ol>
+        <figure>
+          <div class="video"><video src="media/pick_place.mp4" poster="media/pick_place_poster.jpg" controls muted playsinline preload="metadata" aria-label="The arm scans the table with its wrist camera, picks up the striker, and places it on the red semicircle."></video></div>
+          <figcaption>Pick and place, with the waiting parts sped up. The pause shows what the wrist camera looks for.</figcaption>
+        </figure>
         <p>The air hockey table being used had blue and red markings on it, so detecting blue or red would not work by itself. Our detector uses the shape and height of each object in the camera’s 3D point cloud.</p>
         <p>The striker is seen as a blue square around 3.5 cm wide raised above its surroundings, whether it's on the air hockey table or if it's on the table below it. The crease we wanted to use for placement was a red semicircle on the robot's end of the board. The red arc is found by fitting a circle with RANSAC. It must span over at least 120°, and the table must end behind it. These rules remove the straight lines and full circles that were on the table. The wrist camera then takes the median of 10 detections of both the striker and the semicircle, and they must agree within 5mm to continue.</p>
         <p>The lab's standard gripper command fully closes the gripper at max force, and that would crush the foam. Therefore, we made our own <code>gripper.py</code> to set the gripper position to match the size of the foam cube, and every time we had to replace the cube, we calibrated the gripper position to match the changes in size.</p>
