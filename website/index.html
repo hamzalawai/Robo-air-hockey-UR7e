@@ -48,7 +48,7 @@
       </nav>
       <a class="github" href="https://github.com/hamzalawai/Robo-air-hockey-UR7e" aria-label="View on GitHub">
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M12 .75a11.53 11.53 0 0 0-3.64 22.47c.58.1.79-.25.79-.56v-2.13c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.71 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.44-2.7 5.41-5.28 5.7.42.36.79 1.06.79 2.14v3.16c0 .31.21.67.8.56A11.53 11.53 0 0 0 12 .75Z"/></svg>
-        <span>GitHub</span>
+        <span>View on GitHub</span>
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
       </a>
       <button id="menu" aria-controls="sections" aria-label="Toggle report sections" aria-expanded="false" hidden>
@@ -62,8 +62,8 @@
     <section class="hero" aria-labelledby="title">
       <div class="wrap hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow">UC Berkeley <span>/</span> Intro to Robotics <span>/</span> Final project</p>
-          <h1 id="title">Robot Air Hockey<br>with a <em>UR7e</em></h1>
+          <p class="eyebrow">UC Berkeley <span>·</span> Intro to Robotics <span>·</span> Final project</p>
+          <h1 id="title">A <em>UR7e</em> robot arm<br> that plays air hockey</h1>
           <p class="lede">An overhead camera tracks the puck. Our software predicts where direct and bank shots will go, moves the striker to block, and looks for a timed return toward the opposite goal.</p>
           <div class="cta-row">
             <a class="button primary" href="#demo" id="watch">
@@ -140,27 +140,27 @@
     <!-- ==================== 1. INTRODUCTION (Kirill) ==================== -->
     <section id="introduction" class="section wrap">
       <header class="chapter">
-        <p class="section-index">Section 01</p>
-        <h2>Introduction</h2>
+        <p class="section-index" aria-hidden="true">Section 01</p>
+        <h2><span class="sr-only">1. </span>Introduction</h2>
       </header>
       <div class="chapter-body">
 
       <h3 id="goal"><span class="number">1.1</span> Project goal</h3>
-      <div class="todo" data-owner="Kirill"><p>Describe the end goal of the project.</p></div>
+      <p>Our goal was to get a UR7e robotic arm to play air hockey against a human. We wanted the robot to be able to pick up its own striker, defend its goal against direct and bank shots, and hit the puck back towards the opponent’s goal when given the opportunity.</p>
 
       <h3 id="motivation"><span class="number">1.2</span> Why it is interesting</h3>
-      <div class="todo" data-owner="Kirill"><p>Why is this an interesting project? What interesting problems did we need to solve to make it work?</p></div>
+      <p>What makes air hockey particularly interesting is how little time the robot has to react. Our overhead camera runs at 30 fps, meaning a puck traveling at 1.5 m/s moves 5 cm between consecutive frames, more than the diameter of the puck itself. Waiting for more frames gives us a better estimate of where the puck is headed, but also gives the arm less time to get there. Once we can reliably block a shot, scoring introduces another problem of figuring out where and how fast to hit the puck to send it in a particular direction.</p>
 
       <h3 id="applications"><span class="number">1.3</span> Real-world applications</h3>
-      <div class="todo" data-owner="Kirill"><p>In what real-world robotics applications could this work be useful?</p></div>
+      <p>Similar problems come up in manufacturing, where a robotic arm picking up objects off a moving conveyor belt has to predict where an object will be by the time the gripper reaches it and determine whether it can get there in time.</p>
       </div>
     </section>
 
     <!-- ==================== 2. DESIGN (Hamza & Parth) ==================== -->
     <section id="design" class="section wrap">
       <header class="chapter">
-        <p class="section-index">Section 02</p>
-        <h2>Design</h2>
+        <p class="section-index" aria-hidden="true">Section 02</p>
+        <h2><span class="sr-only">2. </span>Design</h2>
       </header>
       <div class="chapter-body">
 
@@ -202,8 +202,8 @@
     <!-- ==================== 3. IMPLEMENTATION (everyone) ==================== -->
     <section id="implementation" class="section wrap">
       <header class="chapter">
-        <p class="section-index">Section 03</p>
-        <h2>Implementation</h2>
+        <p class="section-index" aria-hidden="true">Section 03</p>
+        <h2><span class="sr-only">3. </span>Implementation</h2>
       </header>
       <div class="chapter-body">
 
@@ -335,14 +335,22 @@
       <!-- ---------- 3.4 Defense & Offense (Kirill) ---------- -->
       <article id="defense-offense" class="part">
         <h3><span class="number">3.4</span> Defense and offense</h3>
-        <h4>Hardware</h4>
-        <div class="todo" data-owner="Kirill"><p>Describe the hardware used during play.</p></div>
-        <figure class="todo" data-owner="Kirill"><p>Photo or diagram: a block and a strike</p></figure>
-        <h4>Parts</h4>
-        <div class="todo" data-owner="Kirill"><p>List the parts used here.</p></div>
-        <h4>Software</h4>
-        <p>Defense moves the striker to block incoming shots. Offense also blocks, and looks for a timed return into the far goal, either directly or off a side rail.</p>
-        <div class="todo" data-owner="Kirill"><p>Describe the defense and offense logic in detail, and add a flow chart.</p></div>
+        <h4>Defense</h4>
+        <p>The simplest way to defend the goal would be to move the striker left and right along a fixed line. However, for a diagonal shot, the puck might pass right in front of the striker before reaching that line. Moving slightly forward could block the same shot with significantly less movement.</p>
+        <p>We allow the striker to move in both the \(x\) and \(y\) directions and sample several interception points along the puck’s predicted trajectory. For each point, we check whether the arm can get there in time.</p>
+        <div class="math">\[ t_{\text{arm}} + t_{\text{latency}} \leq t_{\text{puck}} - \sigma_t \]</div>
+        <p>Here, \(\sigma_t\) accounts for uncertainty in the puck’s arrival time. To estimate \(t_{\text{arm}}\), we precompute trajectories in eight directions while the striker is waiting and interpolate between their durations.</p>
+        <p>Since the striker is 5.5 cm wide, we can also shorten the distance the arm travels by accounting for how much of the striker needs to overlap the puck. If an updated prediction is still covered by our previous target, we keep that target to avoid unnecessary corrections.</p>
+
+        <h4>Offense</h4>
+        <p>To hit the puck towards the opposing goal, we need to determine where to make contact with it and how fast the striker should be moving. Since both the puck and striker are circular, the impulse applied to the puck acts along the line connecting their centers.</p>
+        <p>Given the incoming puck velocity \(\mathbf{v}_{\text{in}}\) and the desired outgoing velocity \(\mathbf{v}_{\text{out}}\), we calculate the direction of the impulse and the corresponding striker position at contact.</p>
+        <div class="math">\[ \hat{\mathbf{n}} = \frac{\mathbf{v}_{\text{out}} - \mathbf{v}_{\text{in}}}{\lVert \mathbf{v}_{\text{out}} - \mathbf{v}_{\text{in}} \rVert} \]</div>
+        <div class="math">\[ \mathbf{p}_{\text{striker}} = \mathbf{p}_{\text{puck}} - (r_{\text{puck}} + r_{\text{striker}})\hat{\mathbf{n}} \]</div>
+        <p>We use a coefficient of restitution of 0.65 between the striker and puck to calculate the required striking speed. The planner considers direct shots and bank shots off either side rail, aiming at three different positions across the opposing goal.</p>
+        <p>Moving the arm directly to the contact point would cause it to slow down right before hitting the puck. Instead, we plan a trajectory through the contact point, typically allowing 2.5 cm for a backswing and another 2.5 cm for follow-through. We then adjust the trajectory timing to achieve the desired velocity at contact.</p>
+        <p>If the puck stops on our half, the robot can reposition itself behind it and take another shot. If an incoming shot cannot be returned, the robot falls back to defense.</p>
+        <p>For both modes, we use MoveIt to plan Cartesian paths at the calibrated playing height and check each waypoint using forward kinematics to ensure the striker stays within the measured playing area.</p>
       </article>
 
       <!-- ---------- 3.5 Complete system (everyone) ---------- -->
@@ -388,8 +396,8 @@
     <!-- ==================== 4. RESULTS (Ash) ==================== -->
     <section id="results" class="section wrap">
       <header class="chapter">
-        <p class="section-index">Section 04</p>
-        <h2>Results</h2>
+        <p class="section-index" aria-hidden="true">Section 04</p>
+        <h2><span class="sr-only">4. </span>Results</h2>
       </header>
       <div class="chapter-body">
 
@@ -399,29 +407,38 @@
         This approximately matches what we noticed when testing in the real world. </p>
 
       <h3 id="demo"><span class="number">4.2</span> Video and pictures</h3>
-      <div class="video"><video id="offense" src="media/offense_demo.mp4" poster="media/offense_poster.jpg" preload="none" controls playsinline aria-label="Robot playing air hockey in offense mode"></video></div>
       <div class="gallery">
-        <figure class="todo" data-owner="Ash"><p>Photo of the full setup</p></figure>
-        <figure class="todo" data-owner="Ash"><p>Photo of the robot playing</p></figure>
+        <figure>
+          <div class="video"><video id="offense" src="media/offense_demo.mp4" poster="media/offense_poster.jpg" controls playsinline preload="none" aria-labelledby="offense-caption"></video></div>
+          <figcaption id="offense-caption">Offense demo: the arm tracks the puck and strikes it toward the opposing goal.</figcaption>
+        </figure>
+        <figure>
+          <div class="video"><video id="defense" src="media/defense demo.mp4" poster="media/defense_poster.jpg" controls playsinline preload="none" aria-labelledby="defense-caption"></video></div>
+          <figcaption id="defense-caption">Defense demo: the arm moves to block an incoming shot.</figcaption>
+        </figure>
       </div>
 
       <h3 id="benchmark"><span class="number">4.3</span> Simulation benchmark</h3>
       <p>These numbers come from 2,000 randomized simulated shots. They measure our software under the simulator's assumptions, not performance on the physical table.</p>
       <div class="benchmarks">
         <figure style="--max: 80">
-          <figcaption>95th-percentile crossing error <span>150 ms ahead</span></figcaption>
-          <dl>
-            <div><dt>Direct shots</dt><dd>7.8 mm</dd></div>
-            <div><dt>Bank shots</dt><dd>70.0 mm</dd></div>
-          </dl>
+          <table>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Direct shots:</strong> 95th-percentile crossing error, 150 ms ahead</td><td class="num">7.8 mm</td></tr>
+              <tr><td><strong>Bank shots:</strong> 95th-percentile crossing error, 150 ms ahead</td><td class="num">70.0 mm</td></tr>
+            </tbody>
+          </table>
           <div class="axis" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span><span>80 mm</span></div>
         </figure>
         <figure style="--max: 500">
-          <figcaption>Goals scored <span>2,000 simulated shots</span></figcaption>
-          <dl>
-            <div><dt>With strikes enabled</dt><dd>464</dd></div>
-            <div><dt>With blocking only</dt><dd>329</dd></div>
-          </dl>
+          <table>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Goals scored</strong> with strikes enabled</td><td class="num">464</td></tr>
+              <tr><td><strong>Goals scored</strong> with blocking only</td><td class="num">329</td></tr>
+            </tbody>
+          </table>
           <div class="axis" aria-hidden="true"><span>0</span><span>125</span><span>250</span><span>375</span><span>500</span></div>
         </figure>
       </div>
@@ -439,14 +456,14 @@
         </div>
         <div class="rink-wrap">
           <canvas id="rink" tabindex="0" width="1800" height="1012" aria-label="Top view of the puck, paddle and predicted path"></canvas>
-          <button id="load" class="button primary load">Load simulator <small>~12 MB</small></button>
+          <button id="load" class="button primary load">Load simulator <small>(about 12 MB)</small></button>
         </div>
         <output id="status" aria-live="off">Not loaded</output>
         <ul class="legend" aria-label="Simulator legend">
-          <li><span class="dot puck"></span>Puck</li>
-          <li><span class="dot est"></span>Estimate</li>
-          <li><span class="dash"></span>Predicted path</li>
-          <li><span class="dot paddle"></span>Robot paddle</li>
+          <li><span class="dot puck"></span>puck</li>
+          <li><span class="dot est"></span>estimate</li>
+          <li><span class="dash"></span>predicted path</li>
+          <li><span class="dot paddle"></span>robot paddle.</li>
         </ul>
         <p>Turn off autopilot to move the paddle with your pointer or arrow keys.</p>
       </div>
@@ -456,27 +473,51 @@
     <!-- ==================== 5. CONCLUSION (Ash) ==================== -->
     <section id="conclusion" class="section wrap">
       <header class="chapter">
-        <p class="section-index">Section 05</p>
-        <h2>Conclusion</h2>
+        <p class="section-index" aria-hidden="true">Section 05</p>
+        <h2><span class="sr-only">5. </span>Conclusion</h2>
       </header>
       <div class="chapter-body">
 
       <h3 id="discussion"><span class="number">5.1</span> Discussion</h3>
-      <div class="todo" data-owner="Ash"><p>Discuss the results. How well did the finished solution meet our design criteria?</p></div>
+      <p>Our project was successful in demonstrating effective vision, puck tracking, physics modeling, and path planning, but ran into some issues when it came to scoring goals and hitting the robot's safety limits.
+        When playing against the robot in defensive mode, it works pretty well, blocking almost every direct shot and slow bank shots. In offensive mode, it is a little more difficult to play naturally.
+        It isn't as effective at defending against incoming shots in this mode and scores accurately but slowly, making its shots easy to defend against. </p>
 
       <h3 id="difficulties"><span class="number">5.2</span> Difficulties</h3>
-      <div class="todo" data-owner="Ash"><p>Did we run into any particular difficulties?</p></div>
+      <p>We originally wanted to implement a faster frame-rate camera to reduce latency in vision and tracking.
+        Instead of the 30 FPS USB webcam we were using, we planned to use a Jetson Nano with a 60FPS IMX219 camera, connected via CSI.
+        We ran into several issues when trying to implement this. The public WiFi connection was not working, and the Ethernet port on the desktop computers
+        was already being used by the UR7e arm, so we were not able to get it connected.</p>
+      <p>One significant difficulty we faced was the UR7e entering a protective stop when, at first glance, everything appeared to be operating normally.
+        Each stop forced us to halt, reset, and recalibrate the system, which slowed testing significantly. One stop happened halfway through our demo.
+        We had several hypotheses: the impact force when striking the puck, exceeding velocity or acceleration limits, or (as a TA suggested) excessive downward force along the z-axis.
+        To find the root cause, we began logging all joint motion and analyzed several days of recordings.
+        The stops consistently followed the same pattern: <strong>a sharp deceleration right after a long stride and hit.</strong></p>
+      <figure><img src="media/dec11_end_effector_and_joint_dynamics.png" width="2100" height="1750" loading="lazy" alt="Velocity and acceleration of base link (top) and all six joints (bottom)"><figcaption>Velocity and acceleration of base link (top) and all six joints (bottom).</figcaption></figure>
+      <figure><img src="media/dec11_end_effector_tool_frame.png" width="2100" height="970" loading="lazy" alt="Velocity and acceleration of the end effector"><figcaption>Velocity and acceleration of the end effector.</figcaption></figure>
+      <p>To address this, we tuned a PD controller to smooth acceleration.
+        During our most recent day of testing, the robot never triggered a protective stop.
+        Figure Y shows a representative recording from that day.</p>
+      <figure><img src="media/dec17_end_effector_full_run.png" width="2100" height="970" loading="lazy" alt="A 12 minute recording of joint recordings and forces. No protective stop triggered."><figcaption>A 12 minute recording of joint recordings and forces. No protective stop triggered.</figcaption></figure>
 
       <h3 id="improvements"><span class="number">5.3</span> Flaws and future improvements</h3>
-      <div class="todo" data-owner="Ash"><p>Does the solution have any flaws or hacks? What would we improve with more time?</p></div>
+      <p>It was very hard to get the robotic arm to hit the puck with enough force to actually make it play competitively.
+        Even during the slow shots we were having it make, it would run into protective stops from the sudden velocity changes.
+        While we were able to fix this issue using a PD controller, we were only able to fix this issue for the slow speeds we had the arm run at.
+        Undefended, the robot can plan a path and score goals fairly effectively, but a player would easily be able to defend against these shots.</p>
+
+      <p> In order to create a robot that can actually beat a player, we would first need to change the administrative controls on the UR7e robot to allow for higher accelerations without triggering protective stops.
+        Additionally, we would likely have to tune the controls further and implement full PID to create the most ideal velocity profile.
+        If we had more time, we wanted to train an RL policy to learn how best to defend against incoming shots and return them into the goal with enough speed to be competitive.
+        We also want to make a more realistic physics model as well, with the grid-based friction model outlined in section 3.3.</p>
       </div>
     </section>
 
     <!-- ==================== 6. TEAM (everyone writes their own) ==================== -->
     <section id="team" class="section wrap">
       <header class="chapter">
-        <p class="section-index">Section 06</p>
-        <h2>Team</h2>
+        <p class="section-index" aria-hidden="true">Section 06</p>
+        <h2><span class="sr-only">6. </span>Team</h2>
       </header>
       <div class="chapter-body">
       <div class="team">
@@ -511,8 +552,8 @@
     <!-- ==================== 7. ADDITIONAL MATERIALS ==================== -->
     <section id="materials" class="section wrap">
       <header class="chapter">
-        <p class="section-index">Section 07</p>
-        <h2>Additional materials</h2>
+        <p class="section-index" aria-hidden="true">Section 07</p>
+        <h2><span class="sr-only">7. </span>Additional materials</h2>
       </header>
       <div class="chapter-body">
 
@@ -543,8 +584,7 @@
 
   <footer class="footer">
     <div class="wrap">
-      <p>Robot Air Hockey <span>·</span> UC Berkeley Intro to Robotics</p>
-      <a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Source on GitHub ↗</a>
+      <p>Robot Air Hockey <span>·</span> UC Berkeley Intro to Robotics <span>·</span> <a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Source on GitHub</a></p>
       <a href="#top">Back to top ↑</a>
     </div>
   </footer>

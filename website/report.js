@@ -76,7 +76,7 @@ window.addEventListener('load', trackReading);
 trackReading();
 
 // Use the printed results as the data source for the two independent chart scales.
-for (const value of document.querySelectorAll('.benchmarks dd')) {
+for (const value of document.querySelectorAll('.benchmarks .num')) {
   value.parentElement.style.setProperty('--value', parseFloat(value.textContent));
 }
 
@@ -117,7 +117,7 @@ for (const image of document.querySelectorAll('figure > img')) {
   image.replaceWith(button);
   button.append(image);
   button.addEventListener('click', () => {
-    const title = button.closest('.part, .section').querySelector('h3').textContent;
+    const title = button.closest('.part')?.querySelector('h3').textContent || image.alt;
     showMedia(title, image.cloneNode());
   });
 }
