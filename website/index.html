@@ -270,8 +270,7 @@
           <li>Printed ArUco markers</li>
         </ul>
         <h4>Software</h4>
-        <p>The <code>vision</code> package finds the puck by color. In order to estimate the table dimensions in both the overhead and wrist camera frames, we used ArUco tags on opposite corners on the table. We hard-coded the manually measured table dimensions, and then used the AR tags to let the cameras locate these dimensions in their own coordinate systems. 
-          Our tracker continually re-calibrates the pose estimation to account for a bumped table or overhead camera.</p>
+        <p>The <code>vision</code> package uses HSV thresholding to locate the puck by color. In order to estimate the table dimensions in both the overhead and wrist camera frames, we used ArUco tags on opposite corners on the table. We hard-coded the manually measured table dimensions, and then used the AR tags to let the cameras locate these dimensions in their own coordinate systems. Our tracker continually re-calibrates the pose estimation to account for a bumped table or overhead camera.</p>
 
         <ol class="flow" aria-label="Puck tracking pipeline">
           <li><strong>Capture</strong><span>Webcam frame, 1920×1080 at 30 fps</span></li>
@@ -283,15 +282,15 @@
         <p class="caption">The per-frame loop in <code>puck_tracker_node</code>. In the background, <code>AutoCalibrator</code> re-solves the tag pose every second and updates the projection step.</p>
 
         <ol>
-          <li><strong>Capture:</strong> The overhead webcam streams 1920×1080 video at 30 frames per second, giving us new puck measurements about every 33ms. The high camera resolution allows us to locate the puck within a few millimeters.</li>
-          <li><strong>Calibration:</strong> We captured the camera intrinsics once with a checkerboard. For the table, <code>marker_layout.yaml</code> gives the measured positions of the two AR tags. The overhead camera uses all eight tag corners and <code>cv2.solvePnP</code> to estimate its pose relative to the table and produce <code>table → overhead_camera</code>.</li>
+          <li><strong>Capture:</strong> The overhead webcam streams at 30 FPS with 1920×1080 resolution, giving us new puck measurements approximately every 33ms. The high resolution allows us to locate the puck within a few millimeters.</li>
+          <li><strong>Calibration:</strong> We calibrated the camera intrinsics once using a checkerboard. For the table dimensions, <code>marker_layout.yaml</code> gives the measured positions of the two AR tags. The overhead camera uses all eight tag corners and <code>cv2.solvePnP</code> to estimate its pose relative to the table and produce <code>table → overhead_camera</code>.</li>
           <li><strong>Self-correcting pose:</strong> To account for table or camera movement, <code>AutoCalibrator</code> re-solves the pose every second from the median corners of the last five sightings.</li>
           <li><strong>Puck detection:</strong> We use HSV thresholding to find the green puck. A 3×3 elliptical opening removes specks, <code>findContours</code> extracts blobs and finds the puck center.</li>
-          <li><strong>State Estimation:</strong> A timestamped Kalman filter tracks position and velocity with a constant-velocity model, and inverts the state when the puck hits the side rails, using a coefficient of restitution of 0.8.</li>
+          <li><strong>State Estimation:</strong> A timestamped Kalman filter tracks the position and velocity using a constant-velocity model, and reverses the state when the puck hits the side rails, using a coefficient of restitution of 0.8.</li>
           <li><strong>Wrist camera registration:</strong> <code>table_to_base_aruco</code> runs once at startup with the RealSense camera in a home position that allows it to see both tags. It averages 15 frames and uses wrist TF to produce <code>base_link → table</code>. With the overhead camera’s <code>table → overhead_camera</code>, this gives us <code>base_link → table → overhead_camera</code>.</li>
         </ol>
 
-        <p>Having a single table coordinate system gives vision, prediction, and motion a consistent location definition. Checking the whole path also catches cases where a potential destination would require an unsafe approach to reach.</p>
+        <p>Having a single table coordinate system gives vision, prediction, and motion a consistent definition of table location. Checking the whole path also catches cases where a potential destination would require an unsafe approach to reach.</p>
       </article>
 
       <!-- ---------- 3.3 Planning & Estimation (Hamza) ---------- -->
@@ -554,15 +553,17 @@
         </div>
         <div class="member">
           <h3>Parth</h3>
-          <div class="todo" data-owner="Parth"><p>Short bio</p></div>
+          <p>Parth is an ME Meng student who is concentrating in MEMS and nanotechnology. 
+            His previous research was focused on using photoelastic materials in soft material manipulation in robotics applications, 
+            and his current work includes using diamond in semiconductor applications with LIPSS.</p>
           <h4>Contributions</h4>
           <p>Parth developed the pick and place system, calibrated the cameras, and worked on the robot's defensive play.</p>
         </div>
         <div class="member">
           <h3>Ash</h3>
-          <div class="todo" data-owner="Ash"><p>Short bio</p></div>
+          <p>Ash is an ME 4th-year undergrad with a passion for biomechanics, robotics, and automation. He currently works with the Embodied Dexterity Group designing the structure, circuitry, and firmware for bio-inspired vibrational robots. He is proficient in CAD using SolidWorks and Onshape, as well as programming in Python (SciPy, NumPy, Matplotlib, Anaconda).</p>
           <h4>Contributions</h4>
-          <div class="todo" data-owner="Ash"><p>Major contributions</p></div>
+          <p>Ash worked on the physics modeling and path planning parts of this project, developed and fine-tuned the PD controller, and designed and printed all 3D printed components.</p>
         </div>
       </div>
       </div>
@@ -587,12 +588,17 @@
       <div class="todo" data-owner="Hamza"><p>Add any URDFs, or say which existing robot description we used.</p></div>
 
       <h3 id="cad"><span class="number">7.2</span> CAD models</h3>
-      <div class="todo" data-owner="Ash"><p>Add CAD models for any hardware we designed.</p></div>
-
-      <h3 id="data"><span class="number">7.3</span> Additional videos, images, and data</h3>
-      <div class="todo" data-owner="Ash"><p>Add any other videos, images, or data from the finished solution.</p></div>
-
-      <h3 id="links"><span class="number">7.4</span> Links</h3>
+      <div class="gallery">
+        <figure>
+          <img src="media/tag_holder.png" alt="3D-printed ArUco tag holder">
+          <figcaption> 3D-printed ArUco tag holder.</figcaption>
+        </figure>
+        <figure>
+          <img src="media/camera_mount.png" alt="Placeholder: describe the overhead camera mount">
+          <figcaption>Overhead camera mount for Jetson Nano and IMX219 camera.</figcaption>
+        </figure>
+</div>
+      <h3 id="links"><span class="number">7.3</span> Links</h3>
       <ul>
         <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Project repository on GitHub</a></li>
       </ul>
