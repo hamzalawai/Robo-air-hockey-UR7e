@@ -22,7 +22,7 @@
   --code: #214599;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --nav: 76px;
-  --page: min(86%, 1240px);
+  --page: min(89%, 94rem);
   --gap: clamp(3.5rem, 6vw, 5.75rem);
   --radius: 10px;
   font: 100%/1.72 Inter, system-ui, sans-serif;
@@ -527,6 +527,25 @@ tbody th { width: 26%; min-width: 6rem; }
 .footer p a::after { content: " ↗"; }
 .footer p span { margin-inline: .35rem; }
 .footer a { text-decoration: none; font-weight: 540; }
+
+/* Scale type and graphics together on monitors. Limit the scale on
+   ultrawide screens so the hero and stats still fit in the window. */
+@media screen and (min-width: 1440px) {
+  :root {
+    font-size: clamp(100%, min(25% + .8333vw, 1.91vh), 225%);
+    --nav: 4.75rem;
+    --gap: 5.25rem;
+  }
+  .github svg:first-child { width: 1.2rem; height: 1.2rem; }
+  .hero-inner { min-height: min(43vw, 40rem); }
+  h1 { font-size: min(4.64vw, 4.8rem); }
+  .lede { max-width: min(90%, 35rem); }
+  .scoreboard::after { height: 7.5rem; }
+  .section + .section { scroll-margin-top: -.75rem; }
+  .chapter-body { font-size: 1.1rem; }
+  .chapter-body :is(p, ol, ul):not(.flow) { max-width: 78ch; }
+  .viewer-body :is(img, video) { width: min(90vw, 70rem); }
+}
 
 /* Tablet and mobile layouts */
 #menu { display: none; }
