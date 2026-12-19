@@ -26,6 +26,8 @@
   <title>Robot Air Hockey · UR7e</title>
   <meta name="description" content="A UC Berkeley Intro to Robotics project: a UR7e robot arm that tracks, predicts, and returns air hockey shots.">
   <link rel="stylesheet" href="style.css">
+  <!-- Renders equations written as \( inline \) and \[ display \] -->
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
   <header class="nav">
@@ -153,14 +155,53 @@
       <!-- ---------- 3.3 Planning & Estimation (Hamza) ---------- -->
       <article id="planning" class="part">
         <h3>3.3 Planning and estimation</h3>
-        <h4>Hardware</h4>
-        <div class="todo" data-owner="Hamza"><p>Describe any hardware this part relies on, such as the lab PC.</p></div>
-        <figure class="todo" data-owner="Hamza"><p>Diagram: predicted puck path with wall bounces</p></figure>
-        <h4>Parts</h4>
-        <div class="todo" data-owner="Hamza"><p>List the parts and libraries used here.</p></div>
-        <h4>Software</h4>
-        <p>A Kalman filter estimates the puck's position and velocity. The <code>prediction</code> package then models wall bounces to forecast where the puck is heading and when it will arrive.</p>
-        <div class="todo" data-owner="Hamza"><p>Describe the Kalman filter, puck model, and planner in detail.</p></div>
+
+        <h4>State estimation</h4>
+        <p>Vision gives us the puck's position each frame, but not its velocity. To estimate the full state</p>
+        <div class="math">\[ s = [\,x,\; y,\; v_x,\; v_y\,]^T \]</div>
+        <p>we wrote our own Kalman filter for the table. It assumes the puck moves at constant velocity between frames and accounts for three things:</p>
+        <ul>
+          <li><strong>Rail bounces:</strong> if a prediction carries the puck past a side rail, the filter reflects the state back onto the table.</li>
+          <li><strong>Hits:</strong> a measurement far from where the filter expected (beyond 4σ) is treated as a hit. The filter restarts its velocity estimate from the last two detections instead of rejecting the measurement.</li>
+          <li><strong>Lost tracking:</strong> the filter reports whether it is tracking the puck, and prediction only runs while it is.</li>
+        </ul>
+        <p>The filter's state estimate and covariance are the inputs to the physics model.</p>
+
+        <h4>Puck prediction (physics model)</h4>
+        <p>We wanted a physics model that is simple and fast enough to run on every frame. It covers two cases: the puck moving across the board and the puck hitting a wall. We only predict while the puck is heading toward our side, so the model includes only the two long side rails. The puck is treated as a point at its center, with each rail moved inward by the puck's 2 cm radius.</p>
+
+        <h5>Traversing the board</h5>
+        <p>Between bounces, the puck keeps a constant velocity. We assume the surface is frictionless and the same everywhere.</p>
+        <p>The code supports linear drag (\(v(t) = v_0 e^{-kt}\)), and we planned to measure the drag coefficient \(k\). In testing, though, the slowdown varied with position and speed. With limited time, a frictionless model worked well enough, so \(k\) is set to zero. Drag can be turned back on with a single parameter. The conclusion covers how we would improve the model.</p>
+
+        <h5>Hitting a wall</h5>
+        <p>At a rail, the velocity component parallel to the rail is unchanged. The perpendicular component reverses and is scaled by a coefficient of restitution \(e\). The side rails run along the \(x\)-axis, so:</p>
+        <div class="math">\[ v_x^{+} = v_x^{-}, \qquad v_y^{+} = -e\,v_y^{-} \]</div>
+        <p>We use \(e = 0.80\). We tried to measure \(e\) by replaying recorded bank shots, but it varied from about 0.60 to 1.00 between shots, so we chose the middle of that range. The model keeps the ±0.20 spread as an uncertainty: for bank shots, the predictor widens its predicted crossing position by how far that range would move it.</p>
+        <figure>
+          <img src="media/rail_bounce.gif" width="960" height="690" alt="Animation of the puck bouncing off a side rail: the velocity along the rail is kept and the velocity into the rail reverses and shrinks">
+          <figcaption>Rail bounce illustration.</figcaption>
+        </figure>
+        <p>Collecting more bounce data, at a range of puck speeds, would let us build a more accurate wall model. We describe this in Future improvements.</p>
+
+        <h5>Querying a crossing</h5>
+        <p>The planner asks: <em>when, and where, will the puck cross the line \(x = x_q\)?</em> The solver works in a coast coordinate \(u = (1 - e^{-kt})/k\) in place of time, and with zero drag \(u\) is simply time. A side-rail bounce never changes \(v_x\), so \(x\) is linear in \(u\) and the crossing follows directly:</p>
+        <div class="math">\[ u_q = \frac{x_q - x_0}{v_{x,0}} \]</div>
+        <p>The predicted path is a polyline from the starting position, through each rail contact, to the crossing. The solver finds the segment containing \(u_q\), interpolates \(y\) along it, and converts \(u_q\) back to time (\(t_q = u_q\) when \(k = 0\)). The result is the crossing position, the time to the crossing, the velocity at the crossing after any bounce losses, and the path.</p>
+        <p>The solver returns no crossing in these cases:</p>
+        <ul>
+          <li>the crossing is more than 2.5 s away;</li>
+          <li>reaching the line takes more than four bounces;</li>
+          <li>the puck is moving slower than 0.05 m/s;</li>
+          <li>the puck is moving away from our side.</li>
+        </ul>
+
+        <h4>Future improvements to the physics model</h4>
+        <p>A more accurate model would predict where and when the puck reaches the robot's working area earlier and more reliably. We would divide the table into a grid and use a top-down camera to measure how much the puck slows in each cell, at both slow and fast speeds. We would also collect more bounce data to build a better wall model, and add the end walls and corners. This would be time-consuming, and since the current model is already reasonably accurate, we left it for future work.</p>
+        <figure>
+          <img src="media/grid_friction_model.png" width="1666" height="944" loading="lazy" alt="Air hockey table divided into a grid of cells shaded by friction, with a puck path crossing them; friction is modeled as a function of board position and puck speed">
+          <figcaption>Grid-based friction model visualization: friction \(\mu = \mu(x, y, v)\) depends on the grid cell and the puck's speed.</figcaption>
+        </figure>
       </article>
 
       <!-- ---------- 3.4 Defense & Offense (Kirill) ---------- -->

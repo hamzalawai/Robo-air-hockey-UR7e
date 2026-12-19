@@ -78,6 +78,11 @@ h4 { font-size: 1rem; color: var(--muted); margin: 1.6rem 0 .5rem; }
 figure { margin: 1rem 0; }
 figure img { display: block; max-width: 100%; border-radius: var(--radius); }
 figcaption { margin-top: .5rem; }
+/* 3.3 Planning and estimation: sub-headings, equations, figures */
+#planning h5 { font-size: .95rem; margin: 1.3rem 0 .4rem; }
+#planning .math { max-width: 72ch; overflow-x: auto; margin: 0 0 1rem; }
+#planning > figure { max-width: 72ch; }
+#planning figure img { height: auto; }
 
 /* Placeholders: replace each .todo block with real content */
 .todo { border: 1px dashed #65858a; border-radius: 10px; padding: .8rem 1rem; margin: 0 0 1rem; color: var(--muted); }
