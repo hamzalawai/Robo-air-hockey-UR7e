@@ -69,7 +69,7 @@ button:disabled { opacity: .45; cursor: default; }
 .hero-rink .paddle { fill: var(--paddle); }
 
 /* Report text */
-.section > p, .section > ul, .section > ol, .part > p, .part > ul, .part > ol:not(.flow) { max-width: 72ch; }
+.section > p, .section > ul, .section > ol, .part > p, .part > ul, .part > ol:not(.flow) { max-width: none; }
 .section > h3, .part > h3 { font-size: 1.35rem; margin-top: 2.5rem; }
 h4 { font-size: 1rem; color: var(--muted); margin: 1.6rem 0 .5rem; }
 .section li { margin-bottom: .35rem; }
@@ -80,8 +80,8 @@ figure img { display: block; max-width: 100%; border-radius: var(--radius); }
 figcaption { margin-top: .5rem; }
 /* 3.3 Planning and estimation: sub-headings, equations, figures */
 #planning h5 { font-size: .95rem; margin: 1.3rem 0 .4rem; }
-#planning .math { max-width: 72ch; overflow-x: auto; margin: 0 0 1rem; }
-#planning > figure { max-width: 72ch; }
+#planning .math { max-width: none; overflow-x: auto; margin: 0 0 1rem; }
+#planning > figure { max-width: none; }
 #planning figure img { height: auto; }
 
 /* Placeholders: replace each .todo block with real content */
