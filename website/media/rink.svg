@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 680" fill="none">
+  <defs>
+    <g id="face" stroke="#ea4053" stroke-width="5">
+      <circle r="113"/>
+      <path d="M-132-10h19m-19 20h19m226-20h19m-19 20h19M-25-7h17v-15m16 0v15h17m-50 14h17v15m16 0V7h17"/>
+    </g>
+    <g id="half">
+      <path d="M488 0v680" stroke="#3569e8" stroke-width="7"/>
+      <path d="M0 221a119 119 0 0 1 0 238" fill="#70baf8" stroke="#e62f47" stroke-width="6"/>
+      <use href="#face" x="224" y="115"/>
+      <use href="#face" x="224" y="565"/>
+      <g fill="#e62f47"><circle cx="536" cy="144" r="9"/><circle cx="536" cy="536" r="9"/></g>
+    </g>
+  </defs>
+  <use href="#half"/><use href="#half" transform="translate(1600 0) scale(-1 1)"/>
+  <path d="M800 0v680" stroke="#eb4756" stroke-width="8" stroke-dasharray="12 8"/>
+  <g stroke="#165ddc">
+    <circle cx="800" cy="340" r="112" stroke-width="7"/>
+    <circle cx="800" cy="340" r="122" stroke-width="2"/>
+    <circle cx="800" cy="340" r="14" fill="#165ddc"/>
+  </g>
+</svg>

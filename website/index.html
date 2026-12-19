@@ -25,10 +25,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Robot Air Hockey · UR7e</title>
   <meta name="description" content="A UC Berkeley Intro to Robotics project: a UR7e robot arm that tracks, predicts, and returns air hockey shots.">
-  <link rel="icon" href="media/arm.svg" type="image/svg+xml">
+  <link rel="icon" href="media/striker.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script defer src="report.js"></script>
+  <script type="module" src="rally.js"></script>
   <!-- Renders equations written as \( inline \) and \[ display \] -->
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
@@ -36,7 +37,7 @@
   <a class="skip" href="#introduction">Skip to report</a>
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="brand" href="#top"><img src="media/arm.svg" alt="" width="36" height="36">Robot Air Hockey</a>
+      <a class="brand" href="#top"><img src="media/striker.svg" alt="" width="36" height="36">Robot Air Hockey</a>
       <nav id="sections" aria-label="Report sections">
         <a href="#introduction">Introduction</a>
         <a href="#design">Design</a>
@@ -55,6 +56,7 @@
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
     </div>
+    <div class="rail" aria-hidden="true"><i></i></div>
   </header>
 
   <main>
@@ -77,6 +79,19 @@
         </div>
 
         <div class="assembly">
+          <canvas class="rally" width="1000" height="800" role="img" aria-label="Illustrative 3D rally. The UR7e intercepts the green puck and returns direct and bank shots."></canvas>
+          <div class="rally-controls">
+            <button class="view-toggle">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="4"/><circle cx="12" cy="12" r="3"/><path d="M12 5v4m0 6v4"/></svg>
+              <span>Top view</span>
+            </button>
+            <button class="motion-toggle" aria-label="Pause rally">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+                <path class="play" d="M6 3 21 12 6 21Z"/>
+              </svg>
+            </button>
+          </div>
           <img src="media/ur7e.webp" width="1800" height="1440" fetchpriority="high" alt="Illustration of the UR7e with its wrist camera above the striker. A dashed line traces the green puck’s predicted bank shot.">
           <svg viewBox="0 0 1000 800" aria-hidden="true">
             <g class="registration"><path d="M208 128h20m-10-10v20M897 605h20m-10-10v20M108 407h16m-8-8v16M926 232h16m-8-8v16"/></g>
@@ -84,55 +99,57 @@
             <path class="direction" d="m507 459 16 11-19 5Z"/>
             <circle class="contact" cx="364" cy="449" r="6"/>
             <g class="callout">
-              <path d="M416 112h138l102 85"/>
+              <path d="M377 112H514L656 197"/>
               <circle cx="656" cy="197" r="6"/>
-              <text x="416" y="97">UR7e arm</text>
+              <text x="377" y="97">UR7e arm</text>
             </g>
             <g class="callout">
-              <path d="M214 326h200l141 78"/>
+              <path d="M214 305H390L555 404"/>
               <circle cx="555" cy="404" r="6"/>
-              <text x="214" y="311">Wrist camera</text>
+              <text x="214" y="290">Wrist camera</text>
             </g>
             <g class="callout">
-              <path d="m554 472 154 120h120"/>
+              <path d="M843 585 H725L554 472"/>
               <circle cx="554" cy="472" r="6"/>
-              <text x="729" y="577">Striker</text>
+              <text x="746" y="570">Striker</text>
             </g>
           </svg>
         </div>
       </div>
     </section>
 
-    <dl class="specs wrap" aria-label="System at a glance">
-      <div>
-        <dt>
-          <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 12 7v14l-12 7-12-7V9ZM4 9l12 7 12-7m-12 7v14M10 5.5l12 7"/></svg>
-          Robot arm
-        </dt>
-        <dd>6 DOF</dd>
-      </div>
-      <div>
-        <dt>
-          <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11V7a3 3 0 0 1 3-3h5m10 0h5a3 3 0 0 1 3 3v4M3 21v4a3 3 0 0 0 3 3h5m10 0h5a3 3 0 0 0 3-3v-4"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2"/></svg>
-          Overhead tracking
-        </dt>
-        <dd>30 fps</dd>
-      </div>
-      <div>
-        <dt>
-          <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 13 7-13 7-13-7Zm-13 13 13 7 13-7M3 22l13 7 13-7"/></svg>
-          Humble &amp; MoveIt
-        </dt>
-        <dd>ROS 2</dd>
-      </div>
-      <div>
-        <dt>
-          <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26 14 8l12 11M3 5h26M11 26h17"/><circle cx="14" cy="8" r="3" fill="white"/><circle cx="26" cy="19" r="3" fill="white"/><circle cx="4" cy="26" r="2" fill="white"/></svg>
-          Simulated shots
-        </dt>
-        <dd>2,000</dd>
-      </div>
-    </dl>
+    <div class="scoreboard">
+      <dl class="specs wrap" aria-label="System at a glance">
+        <div>
+          <dt>
+            <img class="icon" src="media/arm.svg" width="32" height="32" alt="">
+            Robot arm
+          </dt>
+          <dd>6 DOF</dd>
+        </div>
+        <div>
+          <dt>
+            <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11V7a3 3 0 0 1 3-3h5m10 0h5a3 3 0 0 1 3 3v4M3 21v4a3 3 0 0 0 3 3h5m10 0h5a3 3 0 0 0 3-3v-4"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2"/></svg>
+            Overhead tracking
+          </dt>
+          <dd>30 fps</dd>
+        </div>
+        <div>
+          <dt>
+            <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 13 7-13 7-13-7Zm-13 13 13 7 13-7M3 22l13 7 13-7"/></svg>
+            Humble &amp; MoveIt
+          </dt>
+          <dd>ROS 2</dd>
+        </div>
+        <div>
+          <dt>
+            <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26 14 8l12 11M3 5h26M11 26h17"/><circle cx="14" cy="8" r="3" fill="white"/><circle cx="26" cy="19" r="3" fill="white"/><circle cx="4" cy="26" r="2" fill="white"/></svg>
+            Simulated shots
+          </dt>
+          <dd>2,000</dd>
+        </div>
+      </dl>
+    </div>
 
     <!-- ==================== 1. INTRODUCTION (Kirill) ==================== -->
     <section id="introduction" class="section wrap">

@@ -59,7 +59,10 @@ function trackReading() {
   const reached = item => item.target.getBoundingClientRect().top <= boundary;
   const chapter = chapters.findLast(reached);
   activeSection = markCurrent(activeSection, chapter);
-  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+  const length = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  const atEnd = scrollY >= length - 1;
+  navbar.style.setProperty('--progress', Math.min(100, Math.max(0, 100 * scrollY / length)) + '%');
+  navbar.style.setProperty('--show-puck', scrollY > 0 ? 1 : 0);
   const items = chapter?.items || [];
   const destination = items.find(item => item.link.hash === location.hash);
   const endItem = destination && destination.target.getBoundingClientRect().top > boundary
