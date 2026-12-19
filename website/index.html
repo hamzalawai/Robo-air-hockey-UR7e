@@ -302,10 +302,12 @@
       <h2>4. Results</h2>
 
       <h3>4.1 How well it worked</h3>
-      <div class="todo" data-owner="Ash"><p>How well did the project work? What tasks did it perform?</p></div>
+      <p>Based on our simulation results and real-world testing, our puck tracking and physics modeling were fairly effective, blocking almost every direct shot and most slow bank shots. 
+        We had significantly higher crossing error for bank shots than for direct shots, as their trajectory is more difficult to predict. When it comes to scoring, our simulation trials returned about 23% of the shots into the opposing goal. 
+        This approximately matches what we noticed when testing in the real world. </p>
 
       <h3>4.2 Video and pictures</h3>
-      <div class="video"><div class="todo" data-owner="Ash"><p>Demo video (at least one is required)</p></div></div>
+      <div class="video"><video src="offense_demo.mp4" controls></video></div>
       <div class="gallery">
         <figure class="todo" data-owner="Ash"><p>Photo of the full setup</p></figure>
         <figure class="todo" data-owner="Ash"><p>Photo of the robot playing</p></figure>
@@ -327,6 +329,7 @@
 
       <h3 id="simulator">4.4 Try the simulator</h3>
       <p>This runs our puck model, Kalman filter, and intercept planner in your browser, using the Python code from our repository. Each shot has random speed, angle, friction, bounce, sensor noise, and delay.</p>
+      
       <div class="sim-card">
         <div class="controls">
           <button id="direct" disabled>Direct shot</button>
