@@ -83,20 +83,24 @@
       <h2>2. Design</h2>
 
       <h3>2.1 Design criteria and desired functionality</h3>
+      <p>The arm should set up its striker position, then block and return shots from a human player.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th scope="col">Area</th><th scope="col">Criteria</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Pick and place</th><td><div class="todo" data-owner="Hamza &amp; Parth"><p>What must pickup and placement achieve?</p></div></td></tr>
-            <tr><th scope="row">Vision</th><td><div class="todo" data-owner="Hamza &amp; Parth"><p>What must the cameras detect, and how accurately?</p></div></td></tr>
-            <tr><th scope="row">Tracking</th><td><div class="todo" data-owner="Hamza &amp; Parth"><p>What must puck tracking and prediction achieve?</p></div></td></tr>
-            <tr><th scope="row">Offense and defense</th><td><div class="todo" data-owner="Hamza &amp; Parth"><p>What counts as a successful block or return?</p></div></td></tr>
+            <tr><th scope="row">Pick and place</th><td>Find the striker and place it in a suitable position at the correct height above the table.</td></tr>
+            <tr><th scope="row">Vision</th><td>Track the puck with an overhead camera and find its position in the correct coordinates even when it is blurry.</td></tr>
+            <tr><th scope="row">Tracking</th><td>Estimate the state of the puck and predict when and where it will arrive quickly enough for the arm to move in time.</td></tr>
+            <tr><th scope="row">Offense and defense</th><td>Block incoming shots and hit the puck back towards the other goal when possible while staying inside the limits of the table.</td></tr>
           </tbody>
         </table>
       </div>
 
       <h3>2.2 Our design</h3>
-      <div class="todo" data-owner="Hamza &amp; Parth"><p>Describe the design we chose.</p></div>
+      <p>Our system has a UR7e arm from the lab, two cameras, the purchased air hockey table, and its accessories. Our software is split into four parts: pickup, vision, prediction, and arm control.</p>
+      <p><strong>Setup:</strong> At the start of the session, we place the ArUco tags on the air hockey table, the striker where the camera can see it, and set up the second camera above the table. Then, the arm is moved to a position where the wrist camera can see both the ArUco tags and get the position of the table in spatial coordinates. After the position of the table and ArUco tags is seen by the second camera, the transformation of the second camera can be found in spatial coordinates as well. Then the pick and place is done to place the striker on the table at an acceptable z height for gameplay.</p>
+      <p><strong>Tracking and prediction:</strong> During gameplay, the overhead camera tracks the position of the puck at 30 fps, and a Kalman filter is used to estimate velocity. A physics model is then used to predict the puck's path and decide when and where it will reach the robot's side.</p>
+      <p><strong>Movement:</strong> The planner compares the puck's incoming time and position with how long the arm takes to get there. In defense mode, the striker is positioned close to the goal to make the required movements to block the goal smaller. In offense mode, the striker is positioned further up, but still defends to a degree. Once the puck is in the robot's gameplay area and meets the criteria to hit the puck back, MoveIt plans the path that matches the requirements it needs to block and hit the puck back both safely and accurately.</p>
 
       <h3>2.3 Design choices and trade-offs</h3>
       <p><strong>Vision hardware.</strong> We first planned to run vision + tracking on a Jetson Orin Nano with a CSI camera, which offered 60 fps and lower latency on-device processing. But in practice custom mounting, fragile ribbon cables, and most of all networking problems took up much of our development time, and the setup never became reliable. With a few days left, we switched to a plug-and-play USB camera, which gave us a lower frame rate but worked the same day. Switching was the right call. Starting with the simple option would have been the better decision from the beginning.</p>
@@ -120,7 +124,7 @@
       <article id="pick-place" class="part">
         <h3>3.1 Pick and place</h3>
         <h4>Hardware</h4>
-        <div class="todo" data-owner="Parth"><p>Describe the hardware used or built for pick and place.</p></div>
+        <p>The arm picks up the striker and places it in front of the robot's goal at the start of each session. The striker is a round disk with a diameter of around 5.5 cm, and a handle sticks out to hold it. To allow the gripper to hold the striker effectively, we used a cube with a hole cut into the middle. The cube was made of the foam in the box that the air hockey table came in to reduce cost and because it fit the criteria of the material we needed for this. A cube of side length ~4 cm was cut out of a large block, and a hole of diameter 2cm was cut into the center of the cube. Since the diameter of the hole was less than the diameter of the striker holder and the foam was flexible, it allowed us to squeeze the striker into the cube with a solid grip. The top of the cube was then covered with blue tape to allow differentiation from the white surface of the table.</p>
         <figure class="todo" data-owner="Parth"><p>Photo or diagram: gripper, striker, and wrist camera</p></figure>
         <h4>Parts</h4>
         <ul>
@@ -139,7 +143,11 @@
           <li>Move over the front point of the crease and lower the striker until it just touches the table.</li>
           <li>Keep holding the striker, and save the wrist height and orientation for play.</li>
         </ol>
-        <div class="todo" data-owner="Parth"><p>Describe the pick-and-place software in detail, and add any other visuals.</p></div>
+        <p>The air hockey table being used had blue and red markings on it, so detecting blue or red would not work by itself. Our detector uses the shape and height of each object in the camera’s 3D point cloud.</p>
+        <p>The striker is seen as a blue square around 3.5 cm wide raised above its surroundings, whether it's on the air hockey table or if it's on the table below it. The crease we wanted to use for placement was a red semicircle on the robot's end of the board. The red arc is found by fitting a circle with RANSAC. It must span over at least 120°, and the table must end behind it. These rules remove the straight lines and full circles that were on the table. The wrist camera then takes the median of 10 detections of both the striker and the semicircle, and they must agree within 5mm to continue.</p>
+        <p>The lab's standard gripper command fully closes the gripper at max force, and that would crush the foam. Therefore, we made our own <code>gripper.py</code> to set the gripper position to match the size of the foam cube, and every time we had to replace the cube, we calibrated the gripper position to match the changes in size.</p>
+        <p>For placement, we needed to place the striker at a height where it barely touches the table; we needed it to be able to hit the 3 mm-thick puck, but not push down on the table and impede its movement. We initially tried to have the robot choose its height using the camera, but the results were inconsistent, so we decided to tune the place height manually on every startup.</p>
+        <p>MoveIt plans all of the arm's motion during the pick and place, and no sideways movement is allowed below a certain height to avoid hitting the table. <code>pick.launch.py</code> starts the wrist camera, the camera transform, the detectors, and MoveIt.</p>
       </article>
 
       <!-- ---------- 3.2 Vision & Detection (Ash) ---------- -->
