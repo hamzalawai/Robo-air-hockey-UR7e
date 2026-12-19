@@ -298,22 +298,22 @@
         <h3><span class="number">3.3</span> Planning and estimation</h3>
 
         <h4>State estimation</h4>
-        <p>Vision gives us the puck's position each frame, but not its velocity. To estimate the full state</p>
+        <p>The vision pipeline (described above) returns the puck's position each frame. To estimate the full state</p>
         <div class="math">\[ s = [\,x,\; y,\; v_x,\; v_y\,]^T \]</div>
-        <p>we wrote our own Kalman filter for the table. It assumes the puck moves at constant velocity between frames and accounts for three things:</p>
+        <p>we wrote our own Kalman filter (utilizing numpy) for the table. It implements a basic physics model (described below) and accounts for three things:</p>
         <ul>
           <li><strong>Rail bounces:</strong> if a prediction carries the puck past a side rail, the filter reflects the state back onto the table.</li>
-          <li><strong>Hits:</strong> a measurement far from where the filter expected (beyond 4σ) is treated as a hit. The filter restarts its velocity estimate from the last two detections instead of rejecting the measurement.</li>
-          <li><strong>Lost tracking:</strong> the filter reports whether it is tracking the puck, and prediction only runs while it is.</li>
+          <li><strong>Hits:</strong> a measurement way off from what the physics model expects (beyond 4σ) is treated as a hit. The filter redoes its velocity estimate from the last two detections instead of rejecting the measurement.</li>
+          <li><strong>Lost tracking:</strong> the filter is honest enough to declare when it has lost sight of the puck altogether, and we have the good sense to suspend all prediction until it is found again.</li>
         </ul>
-        <p>The filter's state estimate and covariance are the inputs to the physics model.</p>
+        <p>The filter's state estimate then becomes the input to the physics model.</p>
 
         <h4>Puck prediction (physics model)</h4>
-        <p>We wanted a physics model that is simple and fast enough to run on every frame. It covers two cases: the puck moving across the board and the puck hitting a wall. We only predict while the puck is heading toward our side, so the model includes only the two long side rails. The puck is treated as a point at its center, with each rail moved inward by the puck's 2 cm radius.</p>
+        <p>We wanted a simple physics model that could easily run every frame. The model is best described in two cases: the puck moving across the board and the puck hitting a wall. We only predict while the puck is moving towards the robot’s side, so the model includes only the two long side rails. The puck is treated as a point at its center, with each rail moved inward by the puck's 2 cm radius.</p>
 
         <h5>Traversing the board</h5>
         <p>Between bounces, the puck keeps a constant velocity. We assume the surface is frictionless and the same everywhere.</p>
-        <p>The code supports linear drag (\(v(t) = v_0 e^{-kt}\)), and we planned to measure the drag coefficient \(k\). In testing, though, the slowdown varied with position and speed. With limited time, a frictionless model worked well enough, so \(k\) is set to zero. Drag can be turned back on with a single parameter. The conclusion covers how we would improve the model.</p>
+        <p>The code supports linear drag (\(v(t) = v_0 e^{-kt}\)), since we planned to measure the drag coefficient \(k\). In testing, though, the slowdown varied with position and speed. With limited time, a frictionless model worked well enough, so \(k\) is set to zero. But for the future, drag can be turned back on by changing a single parameter in code. Future improvements section covers how we would further improve the model.</p>
 
         <h5>Hitting a wall</h5>
         <p>At a rail, the velocity component parallel to the rail is unchanged. The perpendicular component reverses and is scaled by a coefficient of restitution \(e\). The side rails run along the \(x\)-axis, so:</p>
@@ -326,9 +326,9 @@
         <p>Collecting more bounce data, at a range of puck speeds, would let us build a more accurate wall model. We describe this in Future improvements.</p>
 
         <h5>Querying a crossing</h5>
-        <p>The planner asks: <em>when, and where, will the puck cross the line \(x = x_q\)?</em> The solver works in a coast coordinate \(u = (1 - e^{-kt})/k\) in place of time, and with zero drag \(u\) is simply time. A side-rail bounce never changes \(v_x\), so \(x\) is linear in \(u\) and the crossing follows directly:</p>
+        <p>The planner for hitting back asks: <em>when, and where, will the puck cross the line \(x = x_q\)?</em> The solver works in a coast coordinate \(u = (1 - e^{-kt})/k\) in place of time, but in our current implementation of zero drag \(u\) is simply time. A side-rail bounce never changes \(v_x\), so \(x\) is linear in \(u\) and the crossing follows directly:</p>
         <div class="math">\[ u_q = \frac{x_q - x_0}{v_{x,0}} \]</div>
-        <p>The predicted path is a polyline from the starting position, through each rail contact, to the crossing. The solver finds the segment containing \(u_q\), interpolates \(y\) along it, and converts \(u_q\) back to time (\(t_q = u_q\) when \(k = 0\)). The result is the crossing position, the time to the crossing, the velocity at the crossing after any bounce losses, and the path.</p>
+        <p>The predicted path is a polyline from the starting position, through each rail contact, to the crossing. The solver finds the segment containing \(u_q\), interpolates \(y\) along it, and converts \(u_q\) back to time (\(t_q = u_q\) when \(k = 0\)). The result is the crossing position, velocity at crossing, the time to the crossing, and the path.</p>
         <p>The solver returns no crossing in these cases:</p>
         <ul>
           <li>the crossing is more than 2.5 s away;</li>
@@ -338,7 +338,7 @@
         </ul>
 
         <h4>Future improvements to the physics model</h4>
-        <p>A more accurate model would predict where and when the puck reaches the robot's working area earlier and more reliably. We would divide the table into a grid and use a top-down camera to measure how much the puck slows in each cell, at both slow and fast speeds. We would also collect more bounce data to build a better wall model, and add the end walls and corners. This would be time-consuming, and since the current model is already reasonably accurate, we left it for future work.</p>
+        <p>A more accurate model would predict where and when the puck reaches the robot's working area earlier and more reliably. Our idea is to divide the table into a grid and use a top-down camera to measure how much the puck slows in each cell, at both slow and fast speeds. We would also collect more bounce data to build a better wall model. Another thing to try is to use conservation of (kinetic) energy instead of restitution coefficient and use that plus a tuned constant to predict the puck’s velocity; that may be more accurate. This would be time-consuming, and since the current model is already reasonably accurate, we left it for future work. But if such a model were built, it could be a large improvement, and also enable training RL policy in simulation with that model.</p>
         <figure>
           <img src="media/grid_friction_model.png" width="1666" height="944" loading="lazy" alt="Air hockey table divided into a grid of cells shaded by friction, with a puck path crossing them; friction is modeled as a function of board position and puck speed">
           <figcaption>Grid-based friction model visualization: friction \(\mu = \mu(x, y, v)\) depends on the grid cell and the puck's speed.</figcaption>
@@ -390,7 +390,6 @@
           <li><strong>Plan.</strong> The predictor forecasts the puck's path, and the planner picks a target for the striker.</li>
           <li><strong>Move.</strong> The arm controller plans a straight path, checks it against the safety limits, and sends it to the arm.</li>
         </ol>
-        <div class="todo" data-owner="Everyone"><p>Expand each step of the complete system.</p></div>
 
         <h4>Launch files</h4>
         <div class="table-wrap">
@@ -541,15 +540,15 @@
       <div class="team">
         <div class="member">
           <h3>Kirill</h3>
-          <div class="todo" data-owner="Kirill"><p>Short bio</p></div>
+          <p>Kirill is a UC Berkeley student interested in agentic robotics and autonomous systems. He’s especially curious about how robots decide when to stick to a plan and when to rethink it as their surroundings change.</p>
           <h4>Contributions</h4>
-          <div class="todo" data-owner="Kirill"><p>Major contributions</p></div>
+          <p>Kirill helped model how the puck moves across the table and bounces off the rails. He also worked on how the robot chooses where to block a shot on defense and how to aim and time its return on offense.</p>
         </div>
         <div class="member">
           <h3>Hamza</h3>
-          <div class="todo" data-owner="Hamza"><p>Short bio</p></div>
+          <p>Hamza is an MEng student in Mechanical Engineering concentrating in Controls and Robotics. He has researched onboard vs. external LiDAR for robot navigation and is currently developing hierarchical RL policies for multi-robot coordination. He previously worked on powertrain engineering at Hyundai.</p>
           <h4>Contributions</h4>
-          <div class="todo" data-owner="Hamza"><p>Major contributions</p></div>
+          <p>Hamza led the vision pipeline for this project. He also helped with defensive strategy for UR7e.</p>
         </div>
         <div class="member">
           <h3>Parth</h3>
@@ -585,7 +584,6 @@
         <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e/tree/main/src/airhockey_msgs">Message definitions</a></li>
         <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e/tree/main/src/airhockey_bringup/launch">System launch files</a> and <a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e/tree/main/src/ur7e/launch">arm launch files</a></li>
       </ul>
-      <div class="todo" data-owner="Hamza"><p>Add any URDFs, or say which existing robot description we used.</p></div>
 
       <h3 id="cad"><span class="number">7.2</span> CAD models</h3>
       <div class="gallery">
@@ -594,7 +592,7 @@
           <figcaption> 3D-printed ArUco tag holder.</figcaption>
         </figure>
         <figure>
-          <img src="media/camera_mount.png" alt="Placeholder: describe the overhead camera mount">
+          <img src="media/camera_mount.png" alt="Overhead camera mount for Jetson Nano and IMX219 camera.">
           <figcaption>Overhead camera mount for Jetson Nano and IMX219 camera.</figcaption>
         </figure>
 </div>
@@ -602,7 +600,6 @@
       <ul>
         <li><a href="https://github.com/hamzalawai/Robo-air-hockey-UR7e">Project repository on GitHub</a></li>
       </ul>
-      <div class="todo" data-owner="Parth"><p>Add links to any other public sites that hold our files.</p></div>
       </div>
     </section>
   </main>
